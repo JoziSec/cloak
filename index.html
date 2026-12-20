@@ -293,8 +293,8 @@ h1{margin:0;font:800 clamp(22px,4.4vw,34px)/1.08 var(--disp);letter-spacing:.04e
 .ok{background:var(--cs);color:var(--c);border-color:rgba(54,226,255,.4)}
 .oc{background:transparent;border-color:currentColor}
 .k-ai{color:var(--m);text-shadow:0 0 10px rgba(255,79,216,.45)}.k-credentials{color:var(--c)}.k-camera{color:#8fb2ff}.k-edit{color:var(--a)}.k-info,.k-none{color:#a6afcf}
-.acts{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 16px}
-.acts .primary{flex:1;min-width:160px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:0 16px 16px}
+.acts .primary{flex:0 1 250px;min-width:180px}
 .acts .ghost{flex:0 1 auto}
 .x{background:none;border:0;color:var(--muted);font-size:24px;line-height:1;width:44px;height:44px;margin:-8px -10px 0 0;flex:none}
 .x:hover{color:var(--r)}
@@ -3878,7 +3878,7 @@ function render(st) {
     if (st.busy) acts = `<button class="primary" disabled>${esc(st.busy)}</button>`;
     else if (!st.after) acts = `<button class="primary" data-a="clean">REMOVE HIDDEN DATA</button>`;
     else if (dlChecked && !downloads) acts = "";
-    else acts = (canPick ? `<button class="primary" data-a="saveto">SAVE TO…</button><button class="ghost" data-a="save">DOWNLOADS</button>`
+    else acts = (canPick ? `<button class="primary" data-a="saveto">SAVE TO…</button>`
       : `<button class="primary" data-a="save" ${dlChecked ? "" : "disabled"}>SAVE CLEAN COPY</button>`) + (canShareFiles ? `<button class="ghost" data-a="share">SHARE</button>` : "");
   }
   let res = "";
@@ -3925,6 +3925,10 @@ async function addFile(file) {
 }
 // Bring a card back into view: after cleaning, the details close and the card shrinks,
 // which can leave the page scrolled below it (mostly on phones).
+function showTop(el) {
+  if (!el || el.hidden) return;
+  window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 12), behavior: "smooth" });
+}
 function showCard(el) {
   if (!el) return;
   const r = el.getBoundingClientRect();
@@ -4011,11 +4015,11 @@ $("#cleanall").onclick = async () => { for (const st of files.values()) if (st.r
 $("#saveall").onclick = saveAll;
 $("#clear").onclick = () => { for (const st of files.values()) { MemFS.remove(st.in); MemFS.remove(st.out); } files.clear(); $("#list").innerHTML = ""; bar(); };
 $("#pick").onclick = () => $("#file").click();
-$("#file").onchange = (e) => { for (const f of e.target.files) addFile(f); e.target.value = ""; };
+$("#file").onchange = (e) => { for (const f of e.target.files) addFile(f); e.target.value = ""; requestAnimationFrame(() => showTop($("#listwrap"))); };
 const box = $("#pickbox");
 ["dragenter", "dragover"].forEach((t) => document.addEventListener(t, (e) => { e.preventDefault(); if (tab === "clean") box.classList.add("over"); if (tab === "home") $(".home").classList.add("over"); }));
 ["dragleave", "drop"].forEach((t) => document.addEventListener(t, (e) => { e.preventDefault(); if (t === "drop" || !e.relatedTarget) { box.classList.remove("over"); $(".home").classList.remove("over"); } }));
-document.addEventListener("drop", (e) => { const fs = [...((e.dataTransfer && e.dataTransfer.files) || [])]; if (!fs.length) return; if (tab === "home") go("clean", "push"); if (tab !== "clean") { if (TOOL_DROP[tab]) TOOL_DROP[tab](fs); return; } if (E) for (const f of fs) addFile(f); });
+document.addEventListener("drop", (e) => { const fs = [...((e.dataTransfer && e.dataTransfer.files) || [])]; if (!fs.length) return; if (tab === "home") go("clean", "push"); if (tab !== "clean") { if (TOOL_DROP[tab]) TOOL_DROP[tab](fs); return; } if (E) { for (const f of fs) addFile(f); requestAnimationFrame(() => showTop($("#listwrap"))); } });
 
 // Installed app: keep working offline, and accept files shared from other apps (Android).
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
@@ -5049,7 +5053,7 @@ go(location.hash.slice(1) || "home", "replace");
     await ready;
     E = window.CleanCopyEngine;
     $("#pick").disabled = false; $("#pick").textContent = "CHOOSE FILES";
-    $("#ver").textContent = "NULLPRINT AI · v0.0.3 · OFFLINE";
+    $("#ver").textContent = "NULLPRINT AI · v0.0.4 · OFFLINE";
     await takeShared();
     while (launched.length) addFile(launched.shift());
   } catch (e) {
