@@ -204,7 +204,7 @@ dialog.tdlg .dh h2{color:var(--c)}
 .hint.center{text-align:center}
 .sccam{position:relative;border-radius:6px;overflow:hidden;background:#000;line-height:0}
 .sccam video{width:100%;max-height:68vh;object-fit:contain;background:#000}
-.scguide{position:absolute;inset:6% 8%;border:2px dashed rgba(127,243,255,.55);border-radius:6px;pointer-events:none}
+.scguide{position:absolute;inset:6% 8%;border:2px solid rgba(127,243,255,.85);border-radius:4px;pointer-events:none;box-shadow:0 0 0 9999px rgba(3,6,16,.38),0 0 14px rgba(54,226,255,.45);transition:all .2s}
 .sccambar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
 #sc-camx{grid-column:1;justify-self:start}#sc-snap{grid-column:2}#sc-torch{grid-column:3;justify-self:end}
 .shutter{width:74px;height:74px;min-height:0;padding:0;border-radius:50%;border:4px solid #fff;background:radial-gradient(circle,#fff 55%,rgba(255,255,255,.15) 57%);box-shadow:0 0 0 3px rgba(54,226,255,.55),0 0 24px rgba(54,226,255,.45);cursor:pointer}
@@ -267,7 +267,7 @@ h1{margin:0;font:800 clamp(22px,4.4vw,34px)/1.08 var(--disp);letter-spacing:.04e
       <div class="inst" id="install" hidden><button class="primary" id="install-btn" type="button">INSTALL APP</button><span>Opens like a normal app and works with no internet.</span></div>
       <p class="inst-hint" id="ios-hint" hidden>To install on iPhone or iPad: tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>
       </div>
-      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ig-s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#7ff3ff"/><stop offset="1" stop-color="#6f8dff"/></linearGradient><linearGradient id="ig-f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36e2ff" stop-opacity=".55"/><stop offset="1" stop-color="#ff4fd8" stop-opacity=".16"/></linearGradient><radialGradient id="ig-o" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#9ff6ff"/><stop offset="1" stop-color="#ff4fd8"/></radialGradient></defs></svg><div id="tiles"><div class="grp-t"><h3>CLEAN UP</h3><a class="tile" href="#clean" data-go="clean" id="tile-clean"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="f" cx="24" cy="24" r="17" opacity=".55"/><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="11" opacity=".75"/><circle cx="24" cy="24" r="5" opacity=".6"/><path class="f" d="M24 24V7a17 17 0 0 1 14.7 8.5z" stroke="none" opacity=".9"/><path d="M24 24l12.5-11.5"/><circle class="w" cx="31" cy="17.5" r="2"/><circle class="w" cx="15.5" cy="30" r="1.5" opacity=".8"/><circle class="w" cx="24" cy="24" r="1.6"/></svg></span><span class="tt"><b>Scan &amp; Clean</b><span>AI check and hidden-data removal</span></span><span class="tg" aria-hidden="true">›</span></a><a class="tile" href="#redact" data-go="redact" id="tile-redact"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 15V9h6M34 9h6v6M40 33v6h-6M14 39H8v-6"/><path class="f" d="M10 24c5-8 23-8 28 0-5 8-23 8-28 0z"/><circle class="o" cx="24" cy="24" r="6"/><circle class="d" cx="24" cy="24" r="2.6"/><circle class="w" cx="22" cy="22" r="1.1"/></svg></span><span class="tt"><b>Redact</b><span>Blur or black out faces and text</span></span><span class="tg" aria-hidden="true">›</span></a></div><div class="grp-t"><h3>DOCUMENTS</h3><a class="tile" href="#scanner" data-go="scanner" id="tile-scanner"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="f" d="M15 10h13l6 6v22H15z"/><path d="M28 10v6h6"/><path d="M19.5 22h10M19.5 27h10M19.5 32h6.5" opacity=".85"/><path d="M6 14V7h7M35 7h7v7M42 34v7h-7M13 41H6v-7" opacity=".9"/><circle class="w" cx="42" cy="7" r="1.7"/><path d="M4 24h40" stroke="#fff" stroke-width="1.6" opacity=".9" class="scan"/></svg></span><span class="tt"><b>Doc Scanner</b><span>Photograph pages into a clean PDF</span></span><span class="tg" aria-hidden="true">›</span></a><a class="tile" href="#pdf" data-go="pdf" id="tile-pdf"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="f" d="M15 7h13l8 8v26H15z"/><path d="M28 7v8h8"/><path d="M19.5 22h11M19.5 27h11M19.5 32h7" opacity=".85"/><ellipse cx="25" cy="26" rx="21" ry="7" transform="rotate(-24 25 26)" stroke-dasharray="30 8 60 200" opacity=".85"/><circle class="w" cx="7.6" cy="33.5" r="1.8"/></svg></span><span class="tt"><b>PDF Tools</b><span>Merge, split, sign and shrink PDFs</span></span><span class="tg" aria-hidden="true">›</span></a><a class="tile" href="#convert" data-go="convert" id="tile-convert"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="f" cx="24" cy="24" r="9" stroke="none" opacity=".8"/><path d="M37 19A14 14 0 0 0 12.5 16"/><path d="M12.5 10v6.5H19"/><path d="M11 29a14 14 0 0 0 24.5 3"/><path d="M35.5 38v-6.5H29"/><path class="w" d="M24 18.5l1.3 4.2 4.2 1.3-4.2 1.3L24 29.5l-1.3-4.2-4.2-1.3 4.2-1.3z"/></svg></span><span class="tt"><b>Convert</b><span>HEIC to JPG, resize and compress</span></span><span class="tg" aria-hidden="true">›</span></a></div><div class="grp-t"><h3>PROTECT</h3><a class="tile" href="#lock" data-go="lock" id="tile-lock"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="31" rx="21" ry="6" transform="rotate(-18 24 31)" stroke-dasharray="44 10 200" opacity=".6"/><path d="M17 21v-5a7 7 0 0 1 14 0v5"/><rect class="f" x="12" y="21" width="24" height="19" rx="5"/><circle class="w" cx="24" cy="29" r="2.6"/><path d="M24 31.5v3.5" stroke-width="2.4"/></svg></span><span class="tt"><b>Lock</b><span>Password-protect files with AES&#8209;256</span></span><span class="tg" aria-hidden="true">›</span></a><a class="tile" href="#pass" data-go="pass" id="tile-pass"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="f" x="5.5" y="16" width="37" height="17" rx="6"/><path class="w" d="M13 21l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/><path class="w" d="M21 21l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/><path class="w" d="M29 21l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" opacity=".8"/><path d="M36.5 20.5v8" opacity=".9"/><path class="w" d="M38 6.5l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></svg></span><span class="tt"><b>Passwords</b><span>Strong passwords and passphrases</span></span><span class="tg" aria-hidden="true">›</span></a></div><div class="grp-t"><h3>SHARE</h3><a class="tile" href="#qr" data-go="qr" id="tile-qr"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="f" x="7" y="7" width="13" height="13" rx="3"/><rect class="f" x="28" y="7" width="13" height="13" rx="3"/><rect class="f" x="7" y="28" width="13" height="13" rx="3"/><rect class="w" x="11.5" y="11.5" width="4" height="4" rx="1"/><rect class="w" x="32.5" y="11.5" width="4" height="4" rx="1"/><rect class="w" x="11.5" y="32.5" width="4" height="4" rx="1"/><path d="M28 28h4v4M36 28h5M41 34v7h-5M28 37v4" opacity=".85"/><path d="M4 24h40" stroke="#fff" stroke-width="1.6" opacity=".9" class="scan"/></svg></span><span class="tt"><b>QR Codes</b><span>Make codes and check where they lead</span></span><span class="tg" aria-hidden="true">›</span></a></div></div>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ig-s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#7ff3ff"/><stop offset="1" stop-color="#6f8dff"/></linearGradient><linearGradient id="ig-f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36e2ff" stop-opacity=".55"/><stop offset="1" stop-color="#ff4fd8" stop-opacity=".16"/></linearGradient><radialGradient id="ig-o" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#9ff6ff"/><stop offset="1" stop-color="#ff4fd8"/></radialGradient></defs></svg><div id="tiles"><div class="grp-t"><h3>CLEAN UP</h3><a class="tile" href="#clean" data-go="clean" id="tile-clean"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="f" cx="24" cy="24" r="17" opacity=".55"/><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="11" opacity=".75"/><circle cx="24" cy="24" r="5" opacity=".6"/><path class="f" d="M24 24V7a17 17 0 0 1 14.7 8.5z" stroke="none" opacity=".9"/><path d="M24 24l12.5-11.5"/><circle class="w" cx="31" cy="17.5" r="2"/><circle class="w" cx="15.5" cy="30" r="1.5" opacity=".8"/><circle class="w" cx="24" cy="24" r="1.6"/></svg></span><span class="tt"><b>Scan &amp; Clean</b><span>AI check and hidden-data removal</span></span><span class="tg" aria-hidden="true">›</span></a><a class="tile" href="#redact" data-go="redact" id="tile-redact"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 15V9h6M34 9h6v6M40 33v6h-6M14 39H8v-6"/><path class="f" d="M10 24c5-8 23-8 28 0-5 8-23 8-28 0z"/><circle class="o" cx="24" cy="24" r="6"/><circle class="d" cx="24" cy="24" r="2.6"/><circle class="w" cx="22" cy="22" r="1.1"/></svg></span><span class="tt"><b>Redact</b><span>Blur or black out faces and text</span></span><span class="tg" aria-hidden="true">›</span></a></div><div class="grp-t"><h3>DOCUMENTS</h3><a class="tile" href="#scanner" data-go="scanner" id="tile-scanner"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="f" d="M15 10h13l6 6v22H15z"/><path d="M28 10v6h6"/><path d="M19.5 22h10M19.5 27h10M19.5 32h6.5" opacity=".85"/><path d="M6 14V7h7M35 7h7v7M42 34v7h-7M13 41H6v-7" opacity=".9"/><circle class="w" cx="42" cy="7" r="1.7"/><path d="M4 24h40" stroke="#fff" stroke-width="1.6" opacity=".9" class="scan"/></svg></span><span class="tt"><b>Doc Scanner</b><span>Photograph pages into a clean PDF</span></span><span class="tg" aria-hidden="true">›</span></a><a class="tile" href="#pdf" data-go="pdf" id="tile-pdf"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="f" d="M15 7h13l8 8v26H15z"/><path d="M28 7v8h8"/><path d="M19.5 22h11M19.5 27h11M19.5 32h7" opacity=".85"/><ellipse cx="25" cy="26" rx="21" ry="7" transform="rotate(-24 25 26)" stroke-dasharray="30 8 60 200" opacity=".85"/><circle class="w" cx="7.6" cy="33.5" r="1.8"/></svg></span><span class="tt"><b>PDF Tools</b><span>Merge, split, sign and shrink PDFs</span></span><span class="tg" aria-hidden="true">›</span></a><a class="tile" href="#convert" data-go="convert" id="tile-convert"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="f" cx="24" cy="24" r="9" stroke="none" opacity=".8"/><path d="M37 19A14 14 0 0 0 12.5 16"/><path d="M12.5 10v6.5H19"/><path d="M11 29a14 14 0 0 0 24.5 3"/><path d="M35.5 38v-6.5H29"/><path class="w" d="M24 18.5l1.3 4.2 4.2 1.3-4.2 1.3L24 29.5l-1.3-4.2-4.2-1.3 4.2-1.3z"/></svg></span><span class="tt"><b>Convert</b><span>Change format, resize and shrink photos</span></span><span class="tg" aria-hidden="true">›</span></a></div><div class="grp-t"><h3>PROTECT</h3><a class="tile" href="#lock" data-go="lock" id="tile-lock"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="31" rx="21" ry="6" transform="rotate(-18 24 31)" stroke-dasharray="44 10 200" opacity=".6"/><path d="M17 21v-5a7 7 0 0 1 14 0v5"/><rect class="f" x="12" y="21" width="24" height="19" rx="5"/><circle class="w" cx="24" cy="29" r="2.6"/><path d="M24 31.5v3.5" stroke-width="2.4"/></svg></span><span class="tt"><b>Lock</b><span>Password-protect files with AES&#8209;256</span></span><span class="tg" aria-hidden="true">›</span></a><a class="tile" href="#pass" data-go="pass" id="tile-pass"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="f" x="5.5" y="16" width="37" height="17" rx="6"/><path class="w" d="M13 21l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/><path class="w" d="M21 21l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/><path class="w" d="M29 21l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" opacity=".8"/><path d="M36.5 20.5v8" opacity=".9"/><path class="w" d="M38 6.5l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></svg></span><span class="tt"><b>Passwords</b><span>Strong passwords and passphrases</span></span><span class="tg" aria-hidden="true">›</span></a></div><div class="grp-t"><h3>SHARE</h3><a class="tile" href="#qr" data-go="qr" id="tile-qr"><span class="ti"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="f" x="7" y="7" width="13" height="13" rx="3"/><rect class="f" x="28" y="7" width="13" height="13" rx="3"/><rect class="f" x="7" y="28" width="13" height="13" rx="3"/><rect class="w" x="11.5" y="11.5" width="4" height="4" rx="1"/><rect class="w" x="32.5" y="11.5" width="4" height="4" rx="1"/><rect class="w" x="11.5" y="32.5" width="4" height="4" rx="1"/><path d="M28 28h4v4M36 28h5M41 34v7h-5M28 37v4" opacity=".85"/><path d="M4 24h40" stroke="#fff" stroke-width="1.6" opacity=".9" class="scan"/></svg></span><span class="tt"><b>QR Codes</b><span>Make codes and check where they lead</span></span><span class="tg" aria-hidden="true">›</span></a></div></div>
       <p class="dropnote">Tip: drop a file anywhere on this page to scan it.</p>
     </section>
     <div data-tab="clean">
@@ -398,9 +398,10 @@ dialog#dlg::backdrop{background:rgba(2,4,10,.86)}
       <button class="ghost" id="rd-clear" type="button">CLEAR</button>
       <button class="ghost" id="rd-new" type="button">NEW PHOTO</button>
     </div>
-    <p class="hint" id="rd-help">Pick an effect and a shape, then drag over anything you want to hide. Tap a shape afterwards to move it, resize it from its corners, or change its effect or shape. To scroll the page, touch outside the photo. Black out is the safest for text and numbers; oval and circle suit faces.</p>
+
     <div class="stage"><canvas id="rd-canvas"></canvas></div>
     <div class="tbar end"><span class="hint" id="rd-info"></span><span id="rd-save"></span></div>
+    <p class="hint" id="rd-help" style="margin-top:10px">Pick an effect and a shape, then drag over anything you want to hide. Tap a shape afterwards to move it, resize it from its corners, or change its effect or shape. To scroll the page, touch outside the photo. Black out is the safest for text and numbers; oval and circle suit faces.</p>
   </div>
 </section>
 
@@ -484,7 +485,8 @@ dialog#dlg::backdrop{background:rgba(2,4,10,.86)}
   </div>
   <div id="sc-camview" class="panel" hidden>
     <div class="sccam"><video id="sc-video" playsinline muted></video><div class="scguide" aria-hidden="true"></div></div>
-    <p class="hint center" id="sc-camhint">Fit the whole page in view, hold steady, then tap the round button.</p>
+    <div class="tbar center"><span class="hint">Frame:</span><div class="seg" role="group" aria-label="Frame shape" id="sc-frame"><button type="button" data-fr="a4" class="on">A4</button><button type="button" data-fr="square">SQUARE</button><button type="button" data-fr="receipt">RECEIPT</button></div></div>
+    <p class="hint center" id="sc-camhint">Line the page up with the frame, hold steady, then tap the round button.</p>
     <div class="tbar center sccambar"><button class="ghost" id="sc-camx" type="button">CANCEL</button><button class="shutter" id="sc-snap" type="button" aria-label="Take photo"></button><button class="ghost" id="sc-torch" type="button" hidden>LIGHT</button></div>
   </div>
   <div id="sc-edit" class="panel" hidden>
@@ -568,6 +570,9 @@ dialog#dlg::backdrop{background:rgba(2,4,10,.86)}
       <option value="url">Link / text</option><option value="wifi">Wi-Fi network</option><option value="vcard">Contact card</option>
       <option value="email">Email</option><option value="tel">Phone call</option><option value="sms">Text message</option><option value="crypto">Crypto payment</option></select></label>
     <div id="qr-fields"></div>
+    <div class="qrprev"><div id="qr-out"></div><p class="hint" id="qr-txt"></p></div>
+    <div class="tbar"><button class="primary" id="qr-png" type="button">SAVE PNG</button><button class="ghost" id="qr-svg" type="button">SAVE SVG</button><button class="ghost" id="qr-copy" type="button">COPY TEXT</button></div>
+    <p class="fldlabel" style="margin-top:14px">OPTIONS</p>
     <div class="grid2">
       <label class="fld"><span>ERROR CORRECTION</span><select id="qr-ec"><option value="L">Low (smallest)</option><option value="M" selected>Medium</option><option value="Q">High</option><option value="H">Highest (survives damage)</option></select></label>
       <label class="fld"><span>IMAGE SIZE</span><select id="qr-size"><option value="512">512 px</option><option value="1024" selected>1024 px</option><option value="2048">2048 px</option></select></label>
@@ -575,8 +580,6 @@ dialog#dlg::backdrop{background:rgba(2,4,10,.86)}
       <label class="fld"><span>LIGHT COLOUR</span><input type="color" id="qr-bg" value="#ffffff"></label>
     </div>
     <p class="warn" id="qr-contrast" hidden>Low contrast: some phones may not be able to scan this. Dark on light works best.</p>
-    <div class="qrprev"><div id="qr-out"></div><p class="hint" id="qr-txt"></p></div>
-    <div class="tbar"><button class="primary" id="qr-png" type="button">SAVE PNG</button><button class="ghost" id="qr-svg" type="button">SAVE SVG</button><button class="ghost" id="qr-copy" type="button">COPY TEXT</button></div>
   </div>
   <div class="panel" id="qr-read" hidden>
     <div class="tbar"><button class="primary" id="qr-cam" type="button">USE CAMERA</button><button class="ghost" id="qr-pickimg" type="button">FROM A PHOTO</button><input type="file" id="qr-img" accept="image/*,.heic,.heif" hidden></div>
@@ -4326,14 +4329,14 @@ TOOL_INIT.redact = () => {
     name = file.name || "photo.jpg"; outType = outFor(name); rects = []; select(-1);
     cv.width = ocv.width = src.width; cv.height = ocv.height = src.height;
     $("#rd-empty").hidden = true; $("#rd-work").hidden = false; fit(); render();
-    cv.scrollIntoView({ block: "nearest" });
+    requestAnimationFrame(() => showTop($("#rd-work")));
   }
   // the whole photo fits on screen, so every part can be reached without scrolling while drawing
   // On phones the photo takes at most ~55% of the screen height, so there is always room above and below
   // it to scroll with a finger (touching the photo draws).
   function fit() {
     if (!src) return; const st = cv.parentElement, vh = innerHeight / ZOOM(), phone = innerWidth / ZOOM() < 700;
-    const maxH = phone ? Math.max(200, vh * 0.55) : Math.max(240, vh - 200);
+    const maxH = phone ? Math.max(200, vh * 0.55) : Math.max(240, vh - 260);
     cv.style.width = Math.floor(Math.min(st.clientWidth, maxH * cv.width / cv.height)) + "px";
   }
   addEventListener("resize", () => { if (tab === "redact") fit(); });
@@ -4617,7 +4620,9 @@ TOOL_INIT.scanner = () => {
     camErr("");
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $("#sc-camfile").click(); return; }
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 4096 }, height: { ideal: 3072 } } });
+      const upright = innerHeight >= innerWidth;   // phone held upright: ask for a tall picture, like a page
+      stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" },
+        width: { ideal: upright ? 3072 : 4096 }, height: { ideal: upright ? 4096 : 3072 }, aspectRatio: { ideal: upright ? 3 / 4 : 4 / 3 } } });
     } catch (e) {
       stream = null;
       const blocked = e && (e.name === "NotAllowedError" || e.name === "SecurityError");
@@ -4631,8 +4636,26 @@ TOOL_INIT.scanner = () => {
     if (stream !== s) return;   // cancelled while starting
     const track = s.getVideoTracks()[0], caps = track && track.getCapabilities ? track.getCapabilities() : {};
     $("#sc-torch").hidden = !caps.torch; $("#sc-torch").classList.remove("on");
+    v.onloadedmetadata = v.onresize = placeGuide; placeGuide();
     requestAnimationFrame(() => showTop($("#sc-camview")));
   }
+  // The frame on the camera: A4 (tall rectangle), square or receipt (long and narrow), drawn over the live picture.
+  // Its position is also used for the corners if the page edges can't be found in the photo.
+  const FRAMES = { a4: Math.SQRT2, square: 1, receipt: 2.6 };
+  let frame = "a4"; try { frame = localStorage.getItem("np-scan-frame") || "a4"; } catch (e) {} if (!FRAMES[frame]) frame = "a4";
+  setSeg($("#sc-frame"), "fr", frame);
+  segPick($("#sc-frame"), "fr", (f) => { frame = f; try { localStorage.setItem("np-scan-frame", f); } catch (e) {} placeGuide(); });
+  let guideBox = null;   // the frame as fractions of the photo: [x, y, w, h]
+  function placeGuide() {
+    const v = $("#sc-video"), g = $("#t-scanner .scguide"), vw = v.videoWidth, vh = v.videoHeight; if (!vw || !vh) return;
+    const bw = v.clientWidth, bh = v.clientHeight, s = Math.min(bw / vw, bh / vh), dw = vw * s, dh = vh * s, ox = (bw - dw) / 2, oy = (bh - dh) / 2;
+    let r = FRAMES[frame]; if (vw > vh && frame !== "square") r = 1 / r;   // sideways phone: sideways page
+    let gw = dw * 0.86, gh = gw * r; if (gh > dh * 0.9) { gh = dh * 0.9; gw = gh / r; }
+    const gx = ox + (dw - gw) / 2, gy = oy + (dh - gh) / 2;
+    Object.assign(g.style, { left: gx + "px", top: gy + "px", width: gw + "px", height: gh + "px", right: "auto", bottom: "auto" });
+    guideBox = [(gx - ox) / dw, (gy - oy) / dh, gw / dw, gh / dh];
+  }
+  addEventListener("resize", () => { if (camOn) placeGuide(); });
   $("#sc-camx").onclick = () => stopScanCam();
   $("#sc-torch").onclick = async () => { const tr = stream && stream.getVideoTracks()[0]; if (!tr) return; torch = !torch; try { await tr.applyConstraints({ advanced: [{ torch }] }); $("#sc-torch").classList.toggle("on", torch); } catch (e) { torch = !torch; } };
   $("#sc-snap").onclick = async () => {
@@ -4643,7 +4666,7 @@ TOOL_INIT.scanner = () => {
     if (!blob && v.videoWidth) { const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext("2d").drawImage(v, 0, 0); blob = await canvasBlob(c, "image/jpeg", 0.95); }
     $("#sc-snap").disabled = false; $("#sc-camhint").textContent = "Fit the whole page in view, hold steady, then tap the round button.";
     stopScanCam();
-    if (blob) add([new File([blob], "camera.jpg", { type: blob.type || "image/jpeg" })]); else status("Couldn't take the photo. Try again.");
+    if (blob) add([new File([blob], "camera.jpg", { type: blob.type || "image/jpeg" })], guideBox); else status("Couldn't take the photo. Try again.");
   };
   $("#sc-file").onchange = (e) => { const fs = [...e.target.files]; e.target.value = ""; add(fs); };
   $("#sc-camfile").onchange = (e) => { const fs = [...e.target.files]; e.target.value = ""; add(fs); };
@@ -4652,14 +4675,15 @@ TOOL_INIT.scanner = () => {
   wireDrop($("#t-scanner"));
 
   // ---- adding photos: one photo opens the corner editor; several are added straight away (tap one to adjust) ----
-  async function add(files) {
+  async function add(files, guide) {
     if (!files.length) return;
     $("#sc-out").hidden = true;
     const one = files.length === 1;
     for (let n = 0; n < files.length; n++) {
       status(files.length > 1 ? `Reading photo ${n + 1} of ${files.length}…` : "Reading photo…"); await sleep(20);
       let cv; try { cv = SCAN.shrink(await decodeToCanvas(files[n])); } catch (e) { status((files[n].name || "Photo") + ": " + e.message); continue; }
-      const { quad, found } = SCAN.detect(cv);
+      let { quad, found } = SCAN.detect(cv);
+      if (!found && guide) { const [gx, gy, gw, gh] = guide, W = cv.width, H = cv.height; quad = [[gx * W, gy * H], [(gx + gw) * W, gy * H], [(gx + gw) * W, (gy + gh) * H], [gx * W, (gy + gh) * H]]; }
       const p = { id: ++seq, src: await canvasBlob(cv, "image/jpeg", 0.93), sw: cv.width, sh: cv.height, quad, found, rot: 0, name: files[n].name || "photo" };
       if (one) { status(""); openEditor(p, cv, true); return; }
       await process(p, cv); pages.push(p); draw();
@@ -4837,7 +4861,7 @@ TOOL_INIT.convert = () => {
     if (canPick) { try { await writeWithPicker("converted_photos.zip", zip); return; } catch (e) { if (e && e.name === "AbortError") return; } }
     download(zip, "converted_photos.zip");
   };
-  async function addAll(files) { for (const f of files) { const it = { file: f, el: document.createElement("div") }; it.el.className = "cvrow"; items.push(it); $("#cv-list").appendChild(it.el); $("#cv-bar").hidden = false; row(it, "Converting…"); } for (const it of items) if (!it.out && !it.err && !it.busy) await convert(it); }
+  async function addAll(files) { if (files.length) requestAnimationFrame(() => showTop($("#cv-list"))); for (const f of files) { const it = { file: f, el: document.createElement("div") }; it.el.className = "cvrow"; items.push(it); $("#cv-list").appendChild(it.el); $("#cv-bar").hidden = false; row(it, "Converting…"); } for (const it of items) if (!it.out && !it.err && !it.busy) await convert(it); }
   function row(it, status, cls) {
     it.el.innerHTML = `<img alt="">${""}<div class="nm"><b></b><span></span></div><div class="sv"></div>`;
     it.el.querySelector("b").textContent = it.outName || it.file.name; const s = it.el.querySelector("span"); s.textContent = status; if (cls) s.className = cls;
@@ -4867,8 +4891,10 @@ TOOL_INIT.convert = () => {
         scale *= 0.8; // still too big: make it smaller and try again
       }
       const realExt = blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : "jpg";
-      it.out = blob; it.outName = baseName(it.file.name) + "." + realExt; it.url && URL.revokeObjectURL(it.url); it.url = URL.createObjectURL(blob);
-      let note = `${fmtBytes(it.file.size)} → ${fmtBytes(blob.size)} · ${w}×${h}` + (blob.type !== type ? ` · this browser can't make ${fmt.toUpperCase()}, saved as ${realExt.toUpperCase()}` : "");
+      it.out = blob; it.outName = baseName(it.file.name) + "." + realExt;
+      // two photos with the same name (photo.jpg and photo.png) mustn't both save as photo.jpg
+      for (let n = 2; items.some((o) => o !== it && o.outName === it.outName); n++) it.outName = baseName(it.file.name) + "_" + n + "." + realExt; it.url && URL.revokeObjectURL(it.url); it.url = URL.createObjectURL(blob);
+      let note = (it.outName !== it.file.name ? `from ${it.file.name} · ` : "") + `${fmtBytes(it.file.size)} → ${fmtBytes(blob.size)} · ${w}×${h}` + (blob.type !== type ? ` · this browser can't make ${fmt.toUpperCase()}, saved as ${realExt.toUpperCase()}` : "");
       if (targetKB && blob.size > targetKB * 1024) note += ` · couldn't get under ${targetKB} KB`;
       row(it, note, targetKB && blob.size > targetKB * 1024 ? "bad" : "good");
     } catch (e) { it.err = true; row(it, e.message || "Couldn't convert this file.", "bad"); }
@@ -4933,7 +4959,10 @@ TOOL_INIT.qr = () => {
   ["qr-ec", "qr-fg", "qr-bg"].forEach((id) => ($("#" + id).oninput = draw));
   fields.addEventListener("input", draw); fields.addEventListener("change", draw);
   const qname = () => "qr-" + $("#qr-type").value;
-  $("#qr-svg").onclick = () => { if (cur) download(new Blob([svgOf(cur)], { type: "image/svg+xml" }), qname() + ".svg"); };
+  $("#qr-svg").onclick = async () => {
+    if (!cur) return; const b = new Blob([svgOf(cur)], { type: "image/svg+xml" });
+    if (canPick) { try { await writeWithPicker(qname() + ".svg", b); return; } catch (e) { if (e && e.name === "AbortError") return; } } download(b, qname() + ".svg");
+  };
   $("#qr-png").onclick = async () => {
     if (!cur) return; const n = cur.q.getModuleCount() + 8, target = +$("#qr-size").value, px = Math.max(1, Math.floor(target / n));
     const cv = document.createElement("canvas"); cv.width = cv.height = px * n; const c = cv.getContext("2d");
@@ -4973,6 +5002,7 @@ TOOL_INIT.qr = () => {
     catch (e) { $("#qr-rstatus").textContent = "Camera not available or permission denied. Use FROM A PHOTO instead."; return; }
     const vid = $("#qr-video"); vid.srcObject = stream; $("#qr-camwrap").hidden = false; $("#qr-result").hidden = true;
     try { await vid.play(); } catch (e) {}
+    requestAnimationFrame(() => showTop($("#qr-read")));   // the camera view fills the screen, buttons on top
     $("#qr-rstatus").textContent = "Point the camera at a QR code…";
     const cv = document.createElement("canvas");
     const tick = async () => {
@@ -5229,6 +5259,7 @@ TOOL_INIT.pdf = () => {
       } catch (e) { status(`${f.name}: ${e.message || "couldn't add this file."}`); }
     }
     if (pages.length && !/protected|couldn't|skipped|not a PDF/i.test($("#pd-status").textContent)) status(""); draw();
+    if (pages.length) requestAnimationFrame(() => showTop($("#pd-work")));
   }
   // Render a page (or image page) to a canvas at the given width, with the page's current rotation.
   async function renderPage(p, cssW, rot) {
@@ -5521,7 +5552,7 @@ go(location.hash.slice(1) || "home", "replace");
     await ready;
     E = window.CleanCopyEngine;
     $("#pick").disabled = false; $("#pick").textContent = "CHOOSE FILES";
-    $("#ver").textContent = "NULLPRINT AI · v0.0.6 · OFFLINE";
+    $("#ver").textContent = "NULLPRINT AI · v0.0.7 · OFFLINE";
     await takeShared();
     while (launched.length) addFile(launched.shift());
   } catch (e) {
