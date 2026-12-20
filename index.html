@@ -201,6 +201,16 @@ dialog.tdlg .dh h2{color:var(--c)}
 #t-scanner .scstage canvas{cursor:default}
 #t-scanner .pg .th{aspect-ratio:3/4}
 #sc-fhelp{margin:-2px 0 12px}
+.hint.center{text-align:center}
+.sccam{position:relative;border-radius:6px;overflow:hidden;background:#000;line-height:0}
+.sccam video{width:100%;max-height:68vh;object-fit:contain;background:#000}
+.scguide{position:absolute;inset:6% 8%;border:2px dashed rgba(127,243,255,.55);border-radius:6px;pointer-events:none}
+.sccambar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
+#sc-camx{grid-column:1;justify-self:start}#sc-snap{grid-column:2}#sc-torch{grid-column:3;justify-self:end}
+.shutter{width:74px;height:74px;min-height:0;padding:0;border-radius:50%;border:4px solid #fff;background:radial-gradient(circle,#fff 55%,rgba(255,255,255,.15) 57%);box-shadow:0 0 0 3px rgba(54,226,255,.55),0 0 24px rgba(54,226,255,.45);cursor:pointer}
+.shutter:active{transform:scale(.94)}
+.shutter:disabled{opacity:.5}
+#sc-torch.on{border-color:var(--a);color:var(--a)}
 </style>
 </head>
 <body>
@@ -470,6 +480,12 @@ dialog#dlg::backdrop{background:rgba(2,4,10,.86)}
     <input type="file" id="sc-camfile" accept="image/*" capture="environment" hidden>
     <input type="file" id="sc-file" accept="image/*,.heic,.heif" multiple hidden>
     <p class="hint">Lay the page on a darker surface, in good light · JPG · PNG · HEIC · or drop photos here</p>
+    <p class="warn" id="sc-camerr" hidden></p>
+  </div>
+  <div id="sc-camview" class="panel" hidden>
+    <div class="sccam"><video id="sc-video" playsinline muted></video><div class="scguide" aria-hidden="true"></div></div>
+    <p class="hint center" id="sc-camhint">Fit the whole page in view, hold steady, then tap the round button.</p>
+    <div class="tbar center sccambar"><button class="ghost" id="sc-camx" type="button">CANCEL</button><button class="shutter" id="sc-snap" type="button" aria-label="Take photo"></button><button class="ghost" id="sc-torch" type="button" hidden>LIGHT</button></div>
   </div>
   <div id="sc-edit" class="panel" hidden>
     <h3 id="sc-edtitle">ADJUST THE PAGE</h3>
@@ -4119,6 +4135,7 @@ function go(t, how) {   // how: "push" (adds a step to Back), "replace", or noth
   if (t !== was) scrollTo(0, 0);
   if (!inited[t] && TOOL_INIT[t]) { inited[t] = true; try { TOOL_INIT[t](); } catch (e) { console.error(e); } }
   if (t !== "qr" && typeof stopCam === "function") stopCam();
+  if (t !== "scanner" && typeof stopScanCam === "function") stopScanCam();
 }
 const fromURL = () => {
   // Back while a pop-up (signing, page preview, donate…) is open: close it along with leaving the tool
@@ -4574,6 +4591,7 @@ const SCAN = (() => {
   return { detect, whole, warp, look, rotate, shrink, convex, area };
 })();
 
+let stopScanCam = () => {};
 TOOL_INIT.scanner = () => {
   const coarse = matchMedia("(pointer: coarse)").matches;
   $("#sc-cam").hidden = $("#sc-addcam").hidden = !coarse;
@@ -4588,7 +4606,45 @@ TOOL_INIT.scanner = () => {
   segPick($("#sc-filter"), "f", async (f) => { look = f; help(); await relook(); });
   segPick($("#sc-size"), "s", (s) => { psize = s; $("#sc-out").hidden = true; });
   $("#sc-pick").onclick = $("#sc-add").onclick = () => $("#sc-file").click();
-  $("#sc-cam").onclick = $("#sc-addcam").onclick = () => $("#sc-camfile").click();
+  $("#sc-cam").onclick = $("#sc-addcam").onclick = () => openCam();
+
+  // ---- camera, inside the app (the phone's camera app is only a backup: when Chrome isn't allowed to start it, nothing happens at all) ----
+  let stream = null, camOn = false, torch = false;
+  const camErr = (t) => { const e = $("#sc-camerr"); e.textContent = t || ""; e.hidden = !t; };
+  stopScanCam = () => { if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; torch = false; if (camOn) { camOn = false; $("#sc-camview").hidden = true; $("#sc-video").srcObject = null; draw(); } };
+  document.addEventListener("visibilitychange", () => { if (document.hidden && camOn) stopScanCam(); });
+  async function openCam() {
+    camErr("");
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $("#sc-camfile").click(); return; }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 4096 }, height: { ideal: 3072 } } });
+    } catch (e) {
+      stream = null;
+      const blocked = e && (e.name === "NotAllowedError" || e.name === "SecurityError");
+      camErr(blocked ? "Camera access is blocked for this app. To allow it: in Chrome tap ⋮ → Settings → Site settings → Camera and allow this site, or long-press the app icon → App info → Permissions → Camera. Then try again, or use CHOOSE PHOTOS."
+        : "The camera couldn't start" + (e && e.name === "NotReadableError" ? " (another app may be using it)" : "") + ". Close other camera apps and try again, or use CHOOSE PHOTOS.");
+      if (pages.length) status($("#sc-camerr").textContent);
+      return;
+    }
+    camOn = true; edit = null; $("#sc-edit").hidden = true; $("#sc-empty").hidden = true; $("#sc-work").hidden = true; $("#sc-camview").hidden = false;
+    const s = stream, v = $("#sc-video"); v.srcObject = s; try { await v.play(); } catch (e) {}
+    if (stream !== s) return;   // cancelled while starting
+    const track = s.getVideoTracks()[0], caps = track && track.getCapabilities ? track.getCapabilities() : {};
+    $("#sc-torch").hidden = !caps.torch; $("#sc-torch").classList.remove("on");
+    requestAnimationFrame(() => showTop($("#sc-camview")));
+  }
+  $("#sc-camx").onclick = () => stopScanCam();
+  $("#sc-torch").onclick = async () => { const tr = stream && stream.getVideoTracks()[0]; if (!tr) return; torch = !torch; try { await tr.applyConstraints({ advanced: [{ torch }] }); $("#sc-torch").classList.toggle("on", torch); } catch (e) { torch = !torch; } };
+  $("#sc-snap").onclick = async () => {
+    if (!stream) return; const v = $("#sc-video"), tr = stream.getVideoTracks()[0]; let blob = null;
+    $("#sc-snap").disabled = true; $("#sc-camhint").textContent = "Taking the photo…";
+    // full camera resolution where the browser offers it (Chrome on Android), otherwise the live picture
+    try { if (window.ImageCapture && tr) blob = await new ImageCapture(tr).takePhoto(); } catch (e) { blob = null; }
+    if (!blob && v.videoWidth) { const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext("2d").drawImage(v, 0, 0); blob = await canvasBlob(c, "image/jpeg", 0.95); }
+    $("#sc-snap").disabled = false; $("#sc-camhint").textContent = "Fit the whole page in view, hold steady, then tap the round button.";
+    stopScanCam();
+    if (blob) add([new File([blob], "camera.jpg", { type: blob.type || "image/jpeg" })]); else status("Couldn't take the photo. Try again.");
+  };
   $("#sc-file").onchange = (e) => { const fs = [...e.target.files]; e.target.value = ""; add(fs); };
   $("#sc-camfile").onchange = (e) => { const fs = [...e.target.files]; e.target.value = ""; add(fs); };
   $("#sc-clear").onclick = () => { pages = []; draw(); };
@@ -4634,8 +4690,8 @@ TOOL_INIT.scanner = () => {
   // ---- page list ----
   function draw() {
     const box = $("#sc-pages"); box.innerHTML = "";
-    $("#sc-work").hidden = !pages.length && !edit ? true : !!edit;
-    $("#sc-empty").hidden = !!pages.length || !!edit;
+    $("#sc-work").hidden = !pages.length || !!edit || camOn;
+    $("#sc-empty").hidden = !!pages.length || !!edit || camOn;
     $("#sc-count").textContent = pages.length === 1 ? "1 page" : pages.length + " pages";
     $("#sc-jpg").textContent = pages.length > 1 ? "SAVE AS JPGs (.ZIP)" : "SAVE AS JPG";
     pages.forEach((p, i) => {
@@ -5465,7 +5521,7 @@ go(location.hash.slice(1) || "home", "replace");
     await ready;
     E = window.CleanCopyEngine;
     $("#pick").disabled = false; $("#pick").textContent = "CHOOSE FILES";
-    $("#ver").textContent = "NULLPRINT AI · v0.0.5 · OFFLINE";
+    $("#ver").textContent = "NULLPRINT AI · v0.0.6 · OFFLINE";
     await takeShared();
     while (launched.length) addFile(launched.shift());
   } catch (e) {

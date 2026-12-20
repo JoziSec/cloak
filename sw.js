@@ -1,7 +1,7 @@
 // Nullprint AI: offline support and Android "Share to" support.
 // The app never sends files anywhere. This worker only keeps the app's own files
 // on the device so it opens without internet, and hands shared files to the page.
-const VERSION = "np-0.0.5";              // change this when you upload a new version
+const VERSION = "np-0.0.6";              // change this when you upload a new version
 const APP = ["./", "./index.html", "./manifest.webmanifest", "./app-icon-192.png", "./app-icon-512.png",
              "./app-icon-maskable-512.png", "./app-icon-apple-180.png", "./app-favicon.png",
              "./vendor/pdf-lib.min.js", "./vendor/pdf.min.js", "./vendor/pdf.worker.min.js", "./vendor/libheif-bundle.js",
