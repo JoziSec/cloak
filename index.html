@@ -3923,7 +3923,15 @@ async function addFile(file) {
   } catch (e) { st.report = { name: st.name, kind: "", size: file.size, fields: [], notes: [], error: "Could not read this file." }; }
   render(st);
 }
-async function clean(st) {
+// Bring a card back into view: after cleaning, the details close and the card shrinks,
+// which can leave the page scrolled below it (mostly on phones).
+function showCard(el) {
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  if (r.top >= 0 && r.bottom <= window.innerHeight) return;
+  window.scrollTo({ top: Math.max(0, r.top + window.scrollY - 12), behavior: "smooth" });
+}
+async function clean(st, focus) {
   st.busy = "CLEANING…"; st.err = null; render(st);
   try {
     await E.clean(st.in, st.out);
@@ -3931,6 +3939,7 @@ async function clean(st) {
     st.open = false;
   } catch (e) { st.err = "Could not clean: " + (e && e.message || e); MemFS.remove(st.out); }
   st.busy = null; render(st);
+  if (focus) showCard(document.getElementById("c" + st.key));
 }
 async function save(st) {
   if (!downloads) return;
@@ -3992,13 +4001,13 @@ $("#list").addEventListener("click", (e) => {
   const a = b.dataset.a;
   if (a === "open") { st.open = !st.open; render(st); }
   if (a === "tech") { st.tech = !st.tech; render(st); }
-  if (a === "clean") clean(st);
+  if (a === "clean") clean(st, true);
   if (a === "save") save(st);
   if (a === "saveto") saveTo(st);
   if (a === "share") shareOut(st);
   if (a === "remove") { MemFS.remove(st.in); MemFS.remove(st.out); files.delete(st.key); b.closest(".card").remove(); bar(); }
 });
-$("#cleanall").onclick = async () => { for (const st of files.values()) if (st.report && st.report.supported && !st.report.error && !st.after) await clean(st); };
+$("#cleanall").onclick = async () => { for (const st of files.values()) if (st.report && st.report.supported && !st.report.error && !st.after) await clean(st); showCard($("#listwrap")); };
 $("#saveall").onclick = saveAll;
 $("#clear").onclick = () => { for (const st of files.values()) { MemFS.remove(st.in); MemFS.remove(st.out); } files.clear(); $("#list").innerHTML = ""; bar(); };
 $("#pick").onclick = () => $("#file").click();
@@ -5040,7 +5049,7 @@ go(location.hash.slice(1) || "home", "replace");
     await ready;
     E = window.CleanCopyEngine;
     $("#pick").disabled = false; $("#pick").textContent = "CHOOSE FILES";
-    $("#ver").textContent = "NULLPRINT AI · v0.0.2 · OFFLINE";
+    $("#ver").textContent = "NULLPRINT AI · v0.0.3 · OFFLINE";
     await takeShared();
     while (launched.length) addFile(launched.shift());
   } catch (e) {
