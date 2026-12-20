@@ -211,6 +211,15 @@ dialog.tdlg .dh h2{color:var(--c)}
 .shutter:active{transform:scale(.94)}
 .shutter:disabled{opacity:.5}
 #sc-torch.on{border-color:var(--a);color:var(--a)}
+/* ---------- convert: exact size ---------- */
+.cvexact{border-top:1px solid var(--line);margin-top:4px;padding-top:12px}
+.cvdim{display:grid;grid-template-columns:62px 1fr 92px auto;align-items:center;gap:10px;margin:0 0 10px}
+.cvdim .fldlabel{margin:0}
+.cvdim input[type=range]{width:100%;accent-color:var(--c);min-height:32px}
+.cvdim input[type=number]{width:100%;min-height:44px;padding:8px 10px;border-radius:3px;border:1px solid var(--line);background:rgba(3,6,14,.7);color:var(--ink);font:16px var(--body)}
+.cvprev{display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 0 12px;padding:12px;border:1px dashed var(--line);border-radius:4px;background:rgba(3,6,14,.4)}
+.cvprev canvas{max-width:100%;border:1px solid rgba(54,226,255,.55);box-shadow:0 0 14px rgba(54,226,255,.2);background:repeating-conic-gradient(#1a2236 0 25%,#121a2c 0 50%) 0 0/16px 16px}
+@media (max-width:420px){.cvdim{grid-template-columns:54px 1fr 78px}.cvdim .hint{display:none}}
 </style>
 </head>
 <body>
@@ -391,7 +400,7 @@ dialog#dlg::backdrop{background:rgba(2,4,10,.86)}
         <button type="button" data-mode="black" class="on">BLACK OUT</button><button type="button" data-mode="pixel">PIXELATE</button><button type="button" data-mode="blur">BLUR</button>
       </div>
       <div class="seg" id="rd-shape" role="group" aria-label="Shape">
-        <button type="button" data-shape="rect" class="on" title="Rectangle">▭ RECTANGLE</button><button type="button" data-shape="square" title="Square">■ SQUARE</button><button type="button" data-shape="oval" title="Oval">⬭ OVAL</button><button type="button" data-shape="circle" title="Circle">● CIRCLE</button>
+        <button type="button" data-shape="rect" class="on" title="Rectangle">▭ RECTANGLE</button><button type="button" data-shape="square" title="Square">■ SQUARE</button><button type="button" data-shape="oval" title="Oval">⬭ OVAL</button><button type="button" data-shape="circle" title="Circle">● CIRCLE</button><button type="button" data-shape="free" title="Draw freehand around it">✎ FREEHAND</button>
       </div>
       <button class="ghost" id="rd-del" type="button" disabled>DELETE SHAPE</button>
       <button class="ghost" id="rd-undo" type="button">UNDO</button>
@@ -401,7 +410,7 @@ dialog#dlg::backdrop{background:rgba(2,4,10,.86)}
 
     <div class="stage"><canvas id="rd-canvas"></canvas></div>
     <div class="tbar end"><span class="hint" id="rd-info"></span><span id="rd-save"></span></div>
-    <p class="hint" id="rd-help" style="margin-top:10px">Pick an effect and a shape, then drag over anything you want to hide. Tap a shape afterwards to move it, resize it from its corners, or change its effect or shape. To scroll the page, touch outside the photo. Black out is the safest for text and numbers; oval and circle suit faces.</p>
+    <p class="hint" id="rd-help" style="margin-top:10px">Pick an effect and a shape, then drag over anything you want to hide. With FREEHAND, draw around it with your finger or mouse: the outline closes itself. Tap a shape afterwards to move it, resize it from its corners, or change its effect or shape. To scroll the page, touch outside the photo. Black out is the safest for text and numbers; oval and circle suit faces.</p>
   </div>
 </section>
 
@@ -544,13 +553,33 @@ dialog#dlg::backdrop{background:rgba(2,4,10,.86)}
 
 <!-- ===== CONVERT ===== -->
 <section class="tool wrap" data-tab="convert" id="t-convert" hidden>
-  <div class="thead"><h2>CONVERT &amp; SHRINK PHOTOS</h2><p>Change format (HEIC → JPG and more), resize and shrink photos, many at once. Converted photos carry no hidden data.</p></div>
+  <div class="thead"><h2>CONVERT &amp; SHRINK PHOTOS</h2><p>Change format (HEIC → JPG and more), resize to any size (banners, posts, headers) and shrink photos, many at once. Converted photos carry no hidden data.</p></div>
   <div class="panel">
     <p class="fldlabel">SAVE AS</p>
     <div class="seg" role="group" aria-label="Format" id="cv-fmt"><button type="button" data-f="jpeg" class="on">JPG</button><button type="button" data-f="png">PNG</button><button type="button" data-f="webp">WEBP</button></div>
+    <p class="fldlabel">SIZE</p>
+    <div class="seg" role="group" aria-label="Size" id="cv-mode"><button type="button" data-m="keep" class="on">LONGEST SIDE</button><button type="button" data-m="exact">EXACT SIZE (BANNERS, POSTS)</button></div>
     <div class="grid2">
-      <label class="fld"><span>LONGEST SIDE</span><select id="cv-max"><option value="0">Keep original</option><option>4000</option><option>3000</option><option>2560</option><option selected>1920</option><option>1600</option><option>1280</option><option>1024</option><option>800</option><option>640</option></select></label>
+      <label class="fld" id="cv-keepbox"><span>LONGEST SIDE</span><select id="cv-max"><option value="0">Keep original</option><option>4000</option><option>3000</option><option>2560</option><option selected>1920</option><option>1600</option><option>1280</option><option>1024</option><option>800</option><option>640</option></select></label>
       <label class="fld"><span>QUALITY <b id="cv-qv">85</b></span><input type="range" id="cv-q" min="30" max="100" value="85"></label>
+    </div>
+    <div id="cv-exactbox" class="cvexact" hidden>
+      <label class="fld"><span>COMMON SIZES</span><select id="cv-preset">
+        <option value="">Custom size</option>
+        <optgroup label="Social posts"><option value="1080x1080">Square post · 1080 × 1080</option><option value="1080x1350">Portrait post · 1080 × 1350</option><option value="1080x1920">Story / reel / status · 1080 × 1920</option><option value="1200x630">Link preview · 1200 × 630</option></optgroup>
+        <optgroup label="Banners and headers"><option value="1500x500">X (Twitter) header · 1500 × 500</option><option value="1584x396">LinkedIn banner · 1584 × 396</option><option value="851x315">Facebook cover · 851 × 315</option><option value="2560x1440">YouTube channel banner · 2560 × 1440</option><option value="1280x720">YouTube thumbnail · 1280 × 720</option><option value="600x200">Email header · 600 × 200</option></optgroup>
+        <optgroup label="Screens"><option value="1920x1080">Website hero / Full HD · 1920 × 1080</option><option value="3840x2160">4K · 3840 × 2160</option><option value="1080x2400">Phone wallpaper · 1080 × 2400</option></optgroup>
+      </select></label>
+      <div class="cvdim"><span class="fldlabel">WIDTH</span><input type="range" id="cv-w" min="16" max="4096" value="1500" aria-label="Width slider"><input type="number" id="cv-wn" min="16" max="8000" value="1500" inputmode="numeric" aria-label="Width in pixels"><span class="hint">px</span></div>
+      <div class="cvdim"><span class="fldlabel">HEIGHT</span><input type="range" id="cv-h" min="16" max="4096" value="500" aria-label="Height slider"><input type="number" id="cv-hn" min="16" max="8000" value="500" inputmode="numeric" aria-label="Height in pixels"><span class="hint">px</span></div>
+      <div class="tbar"><label class="chk"><input type="checkbox" id="cv-lock"> Lock the shape</label><button class="ghost" id="cv-swap" type="button">⇄ SWAP</button><button class="ghost" id="cv-fromphoto" type="button" hidden>USE PHOTO'S SHAPE</button></div>
+      <p class="fldlabel">FIT</p>
+      <div class="seg" role="group" aria-label="Fit" id="cv-fit"><button type="button" data-fit="cover" class="on">CROP TO FILL</button><button type="button" data-fit="contain">FIT INSIDE</button><button type="button" data-fit="stretch">STRETCH</button></div>
+      <div class="grid2">
+        <label class="fld" id="cv-anchorbox"><span>KEEP THIS PART WHEN CROPPING</span><select id="cv-anchor"><option value="c">Middle</option><option value="t">Top</option><option value="b">Bottom</option><option value="l">Left</option><option value="r">Right</option></select></label>
+        <label class="fld" id="cv-bgbox" hidden><span>BACKGROUND</span><input type="color" id="cv-bg" value="#ffffff"></label>
+      </div>
+      <div class="cvprev"><canvas id="cv-prev" width="10" height="10" aria-label="Preview of the size and crop"></canvas><span class="hint" id="cv-prevtxt"></span></div>
     </div>
     <label class="fld"><span>OR AIM FOR A FILE SIZE UNDER (KB, optional)</span><input type="number" id="cv-target" min="20" step="10" placeholder="e.g. 500 for under 0.5 MB" inputmode="numeric"></label>
     <button class="primary" id="cv-pick" type="button">CHOOSE PHOTOS</button>
@@ -558,7 +587,7 @@ dialog#dlg::backdrop{background:rgba(2,4,10,.86)}
     <p class="hint">JPG · PNG · WEBP · HEIC · AVIF · GIF (first frame) · BMP · drop photos here</p>
   </div>
   <div id="cv-list"></div>
-  <div class="tbar" id="cv-bar" hidden><button class="ghost" id="cv-clear" type="button">CLEAR</button><button class="primary" id="cv-all" type="button">SAVE ALL (.ZIP)</button></div>
+  <div class="tbar" id="cv-bar" hidden><button class="ghost" id="cv-clear" type="button">CLEAR</button><button class="ghost" id="cv-redo" type="button" hidden>APPLY NEW SETTINGS TO ALL</button><button class="primary" id="cv-all" type="button">SAVE ALL (.ZIP)</button></div>
 </section>
 
 <!-- ===== QR ===== -->
@@ -655,7 +684,7 @@ footer ul.can a:hover{text-decoration:underline}
     <section data-tab="scanner" hidden><h4>GOOD TO KNOW</h4><p>Photos are processed on this device and never uploaded. Saved scans carry no hidden data: no location, camera details or dates. For the best result, lay the page on a darker surface in even light, and fill most of the photo with it.</p></section>
     <section data-tab="lock" hidden><h4>HOW IT'S PROTECTED</h4><p>Files are encrypted with AES-256. Your password is strengthened with 600,000 rounds of PBKDF2, which makes guessing it very slow. Without the password the file can't be opened, and there is no way to recover a forgotten password.</p></section>
     <section data-tab="lock" hidden><h4>SENDING IT</h4><p>The self-opening file opens in any browser on a computer or Android, without this app. On iPhone, send the .locked file and open it with this app. Send the password a different way than the file.</p><p>The file's name still shows the original name (report.pdf.locked): rename it before sending if the name itself is private.</p></section>
-    <section data-tab="convert" hidden><h4>WHAT IT DOES</h4><p>Turns photos, including iPhone HEIC, into JPG, PNG or WebP. Resize them, or squeeze them under a file size you choose for forms and email limits. Several at once come back as one ZIP.</p></section>
+    <section data-tab="convert" hidden><h4>WHAT IT DOES</h4><p>Turns photos, including iPhone HEIC, into JPG, PNG or WebP. Resize them by their longest side, or to an exact size for banners, posts and headers (crop to fill, fit inside or stretch). Or squeeze them under a file size you choose for forms and email limits. Several at once come back as one ZIP.</p></section>
     <section data-tab="convert" hidden><h4>GOOD TO KNOW</h4><p>Converting redraws the picture, so some quality can be lost (unlike Scan &amp; Clean, which copies it exactly). Hidden data such as GPS and camera details is not carried over. JPG has no transparency, so see-through areas become white.</p></section>
     <section data-tab="qr" hidden><h4>MAKING CODES</h4><p>Codes for links, Wi-Fi, contacts, email, phone, text messages and crypto payments. The code holds your details directly: no tracking link or outside service is involved, and it never expires.</p></section>
     <section data-tab="qr" hidden><h4>CHECKING CODES</h4><p>Read a code from a photo or the camera and see where it really leads before opening it, with warnings for common tricks: shortened links, look-alike names, hidden real addresses and insecure pages.</p><p>The warnings are hints, not a guarantee: a link with no warnings can still be a scam, so check the site name.</p></section>
@@ -4306,9 +4335,15 @@ TOOL_INIT.redact = () => {
   segPick($("#rd-mode"), "mode", (m) => { mode = m; if (sel >= 0) { rects[sel].mode = m; render(); } });
   segPick($("#rd-shape"), "shape", (sh) => {
     shape = sh;
-    if (sel >= 0) { const r = rects[sel]; r.shape = sh; if (even(sh)) { const z = Math.max(r.w, r.h), cx = r.x + r.w / 2, cy = r.y + r.h / 2; r.w = r.h = z; r.x = cx - z / 2; r.y = cy - z / 2; } render(); }
+    if (sel >= 0) { const r = rects[sel]; if (sh === "free" && !r.pts) { render(); return; } r.shape = sh; if (even(sh)) { const z = Math.max(r.w, r.h), cx = r.x + r.w / 2, cy = r.y + r.h / 2; r.w = r.h = z; r.x = cx - z / 2; r.y = cy - z / 2; } render(); }
   });
-  function outline(c, r) { c.beginPath(); if (round(r.shape)) c.ellipse(r.x + r.w / 2, r.y + r.h / 2, r.w / 2, r.h / 2, 0, 0, Math.PI * 2); else c.rect(r.x, r.y, r.w, r.h); }
+  // Freehand shapes keep their outline as points relative to their box (0–1), so moving and resizing the box moves and stretches the drawing.
+  function outline(c, r) {
+    c.beginPath();
+    if (r.shape === "free" && r.pts) { r.pts.forEach(([u, v], i) => (i ? c.lineTo(r.x + u * r.w, r.y + v * r.h) : c.moveTo(r.x + u * r.w, r.y + v * r.h))); c.closePath(); }
+    else if (r.shape === "drawing") { r.pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); }
+    else if (round(r.shape)) c.ellipse(r.x + r.w / 2, r.y + r.h / 2, r.w / 2, r.h / 2, 0, 0, Math.PI * 2); else c.rect(r.x, r.y, r.w, r.h);
+  }
   function select(i) { sel = i; $("#rd-del").disabled = sel < 0; if (sel >= 0) { setSeg($("#rd-mode"), "mode", rects[sel].mode); setSeg($("#rd-shape"), "shape", rects[sel].shape); mode = rects[sel].mode; shape = rects[sel].shape; } }
   $("#rd-pick").onclick = () => $("#rd-file").click();
   $("#rd-file").onchange = (e) => { if (e.target.files[0]) open(e.target.files[0]); e.target.value = ""; };
@@ -4364,10 +4399,10 @@ TOOL_INIT.redact = () => {
     ctx.drawImage(ocv, 0, 0);
     const u = unit(), lw = 2 * u;
     const dash = (r, col) => { ctx.save(); ctx.lineWidth = lw; ctx.strokeStyle = "rgba(0,0,0,.55)"; outline(ctx, r); ctx.stroke(); ctx.strokeStyle = col; ctx.setLineDash([lw * 4, lw * 3]); outline(ctx, r); ctx.stroke(); ctx.restore(); };
-    if (act && act.kind === "new") dash({ ...act.r, shape }, "#36e2ff");
+    if (act && act.kind === "new") dash(act.free ? { shape: "drawing", pts: act.pts } : { ...act.r, shape }, "#36e2ff");
     if (sel >= 0 && rects[sel]) {
       const r = rects[sel]; dash(r, "#ff4fd8");
-      if (round(r.shape)) { ctx.save(); ctx.lineWidth = u; ctx.strokeStyle = "rgba(255,79,216,.6)"; ctx.setLineDash([u * 3, u * 3]); ctx.strokeRect(r.x, r.y, r.w, r.h); ctx.restore(); }
+      if (round(r.shape) || r.shape === "free") { ctx.save(); ctx.lineWidth = u; ctx.strokeStyle = "rgba(255,79,216,.6)"; ctx.setLineDash([u * 3, u * 3]); ctx.strokeRect(r.x, r.y, r.w, r.h); ctx.restore(); }
       for (const [hx, hy] of corners(r)) { ctx.beginPath(); ctx.arc(hx, hy, 9 * u, 0, 7); ctx.fillStyle = "#ff4fd8"; ctx.fill(); ctx.lineWidth = 2 * u; ctx.strokeStyle = "#fff"; ctx.stroke(); }
     }
     $("#rd-info").textContent = rects.length ? `${rects.length} area${rects.length === 1 ? "" : "s"} hidden · ${cv.width}×${cv.height}` + (sel >= 0 ? " · drag to move, corners to resize" : " · tap a shape to adjust it") : `${cv.width}×${cv.height} · nothing hidden yet`;
@@ -4393,7 +4428,7 @@ TOOL_INIT.redact = () => {
     if (!src) return; cv.setPointerCapture(e.pointerId); const p = pt(e), h = hit(p);
     if (h && h.kind === "size") act = { kind: "size", i: h.i, ax: h.anchor[0], ay: h.anchor[1] };
     else if (h) { select(h.i); const r = rects[h.i]; act = { kind: "move", i: h.i, ox: p.x - r.x, oy: p.y - r.y }; }
-    else { select(-1); act = { kind: "new", x0: p.x, y0: p.y, r: { x: p.x, y: p.y, w: 0, h: 0 } }; }
+    else { select(-1); act = { kind: "new", x0: p.x, y0: p.y, r: { x: p.x, y: p.y, w: 0, h: 0 }, free: shape === "free", pts: [[p.x, p.y]] }; }
     render(); e.preventDefault();
   });
   const box = (ax, ay, p, sh) => {
@@ -4404,7 +4439,8 @@ TOOL_INIT.redact = () => {
   cv.addEventListener("pointermove", (e) => {
     const p = pt(e);
     if (!act) { const h = src && hit(p); cv.style.cursor = !h ? "crosshair" : h.kind === "size" ? "nwse-resize" : "move"; return; }
-    if (act.kind === "new") act.r = box(act.x0, act.y0, p, shape);
+    if (act.kind === "new" && act.free) { const l = act.pts[act.pts.length - 1]; if (Math.hypot(p.x - l[0], p.y - l[1]) > 2 * unit()) act.pts.push([p.x, p.y]); }
+    else if (act.kind === "new") act.r = box(act.x0, act.y0, p, shape);
     else if (act.kind === "move") { const r = rects[act.i]; r.x = Math.min(Math.max(p.x - act.ox, -r.w / 2), cv.width - r.w / 2); r.y = Math.min(Math.max(p.y - act.oy, -r.h / 2), cv.height - r.h / 2); }
     else { const r = rects[act.i], b = box(act.ax, act.ay, p, r.shape); if (b.w > 4 && b.h > 4) Object.assign(r, b); }
     render();
@@ -4412,7 +4448,10 @@ TOOL_INIT.redact = () => {
   const end = () => {
     if (!act) return; const a = act; act = null;
     const minSide = 10 * unit(); // a tiny swipe (e.g. trying to scroll) doesn't make a shape
-    if (a.kind === "new" && a.r.w > minSide && a.r.h > minSide) { rects.push({ ...a.r, mode, shape }); select(rects.length - 1); }
+    if (a.kind === "new" && a.free && a.pts.length >= 3) {
+      const xs = a.pts.map((q) => q[0]), ys = a.pts.map((q) => q[1]), x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+      if (w > minSide && h > minSide) { rects.push({ x, y, w, h, mode, shape: "free", pts: a.pts.map(([px, py]) => [(px - x) / w, (py - y) / h]) }); select(rects.length - 1); }
+    } else if (a.kind === "new" && !a.free && a.r.w > minSide && a.r.h > minSide) { rects.push({ ...a.r, mode, shape }); select(rects.length - 1); }
     render();
   };
   cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
@@ -4846,14 +4885,73 @@ TOOL_INIT.scanner = () => {
 
 // ===================== CONVERT =====================
 TOOL_INIT.convert = () => {
-  let fmt = "jpeg"; const items = [];
-  segPick($("#cv-fmt"), "f", (f) => (fmt = f));
-  $("#cv-q").oninput = (e) => ($("#cv-qv").textContent = e.target.value);
+  let fmt = "jpeg", mode = "keep", fit = "cover", W = 1500, H = 500, ratio = 0, prevSrc = null; const items = [];
+  const setSeg = (seg, attr, v) => seg.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset[attr] === v));
+  const changed = () => { drawPrev(); $("#cv-redo").hidden = !items.some((i) => i.out); };
+  segPick($("#cv-fmt"), "f", (f) => { fmt = f; changed(); });
+  segPick($("#cv-mode"), "m", (m) => { mode = m; $("#cv-exactbox").hidden = m !== "exact"; $("#cv-keepbox").hidden = m === "exact"; changed(); });
+  segPick($("#cv-fit"), "fit", (f) => { fit = f; $("#cv-anchorbox").hidden = f !== "cover"; $("#cv-bgbox").hidden = f !== "contain"; changed(); });
+  $("#cv-q").oninput = (e) => { $("#cv-qv").textContent = e.target.value; changed(); };
+  ["#cv-max", "#cv-target", "#cv-anchor", "#cv-bg"].forEach((s) => $(s).addEventListener("input", changed));
+
+  // ---- exact size: sliders and number boxes stay in step; the lock keeps the shape ----
+  const clamp = (v) => Math.max(16, Math.min(8000, Math.round(+v || 16)));
+  function setDims(w, h, from) {
+    w = clamp(w); h = clamp(h);
+    if ($("#cv-lock").checked && ratio) { if (from === "w") h = clamp(w / ratio); else if (from === "h") w = clamp(h * ratio); }
+    W = w; H = h;
+    $("#cv-w").value = Math.min(4096, W); $("#cv-h").value = Math.min(4096, H);
+    if (document.activeElement !== $("#cv-wn")) $("#cv-wn").value = W;
+    if (document.activeElement !== $("#cv-hn")) $("#cv-hn").value = H;
+    const p = W + "x" + H; $("#cv-preset").value = [...$("#cv-preset").options].some((o) => o.value === p) ? p : "";
+    changed();
+  }
+  $("#cv-w").oninput = (e) => setDims(e.target.value, H, "w");
+  $("#cv-h").oninput = (e) => setDims(W, e.target.value, "h");
+  $("#cv-wn").oninput = (e) => { if (+e.target.value >= 16) setDims(e.target.value, H, "w"); };
+  $("#cv-hn").oninput = (e) => { if (+e.target.value >= 16) setDims(W, e.target.value, "h"); };
+  ["#cv-wn", "#cv-hn"].forEach((s) => $(s).addEventListener("change", () => setDims($("#cv-wn").value, $("#cv-hn").value)));
+  $("#cv-lock").onchange = (e) => { ratio = e.target.checked ? W / H : 0; };
+  $("#cv-swap").onclick = () => { if (ratio) ratio = 1 / ratio; setDims(H, W); };
+  $("#cv-preset").onchange = (e) => { const v = e.target.value; if (!v) return; const [w, h] = v.split("x").map(Number); if (ratio) ratio = w / h; setDims(w, h); };
+  $("#cv-fromphoto").onclick = () => { if (!prevSrc) return; const r = prevSrc.width / prevSrc.height; if (ratio) ratio = r; setDims(W, W / r); };
+
+  // where the photo goes inside a W x H picture
+  function place(sw, sh, w, h) {
+    if (fit === "stretch") return { x: 0, y: 0, w, h };
+    const s = fit === "cover" ? Math.max(w / sw, h / sh) : Math.min(w / sw, h / sh), dw = sw * s, dh = sh * s, a = $("#cv-anchor").value;
+    const fx = fit === "cover" ? (a === "l" ? 0 : a === "r" ? 1 : 0.5) : 0.5, fy = fit === "cover" ? (a === "t" ? 0 : a === "b" ? 1 : 0.5) : 0.5;
+    return { x: (w - dw) * fx, y: (h - dh) * fy, w: dw, h: dh };
+  }
+  function paint(c, src, w, h, jpeg) {
+    if (fit === "contain" || jpeg) { c.fillStyle = fit === "contain" ? $("#cv-bg").value : "#fff"; c.fillRect(0, 0, w, h); }
+    const p = place(src.width, src.height, w, h); c.imageSmoothingQuality = "high"; c.drawImage(src, p.x, p.y, p.w, p.h);
+  }
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  function drawPrev() {
+    if (mode !== "exact") return;
+    const cv = $("#cv-prev"), box = Math.min(320, ($("#cv-exactbox").clientWidth || 320) - 30), k = Math.min(box / W, 220 / H);
+    cv.width = Math.max(8, Math.round(W * k)); cv.height = Math.max(8, Math.round(H * k));
+    const c = cv.getContext("2d"); c.clearRect(0, 0, cv.width, cv.height);
+    if (prevSrc) paint(c, prevSrc, cv.width, cv.height, fmt === "jpeg");
+    else { c.fillStyle = "rgba(54,226,255,.12)"; c.fillRect(0, 0, cv.width, cv.height); }
+    const g = gcd(W, H), rw = W / g, rh = H / g;
+    $("#cv-prevtxt").textContent = `${W} × ${H} px` + (rw <= 32 && rh <= 32 ? ` · ${rw}:${rh}` : ` · ${(W / H).toFixed(2)}:1`) + (prevSrc ? "" : " · choose photos to see them here");
+    $("#cv-fromphoto").hidden = !prevSrc;
+  }
+  addEventListener("resize", () => { if (tab === "convert") drawPrev(); });
+  setDims(W, H);
+
   $("#cv-pick").onclick = () => $("#cv-file").click();
   $("#cv-file").onchange = (e) => { addAll([...e.target.files]); e.target.value = ""; };
   TOOL_DROP.convert = (files) => addAll(files.filter((x) => /^image\//.test(x.type) || isHeic(x)));
   wireDrop($("#t-convert"));
-  $("#cv-clear").onclick = () => { items.length = 0; $("#cv-list").innerHTML = ""; $("#cv-bar").hidden = true; };
+  $("#cv-clear").onclick = () => { items.length = 0; prevSrc = null; $("#cv-list").innerHTML = ""; $("#cv-bar").hidden = true; $("#cv-redo").hidden = true; drawPrev(); };
+  $("#cv-redo").onclick = async () => {
+    $("#cv-redo").hidden = true;
+    for (const it of items) { it.out = null; it.err = false; it.outName = null; row(it, "Converting…"); }
+    for (const it of items) if (!it.busy) await convert(it);
+  };
   $("#cv-all").onclick = async () => {
     const done = items.filter((i) => i.out); if (!done.length) return;
     const names = uniqueNames(done.map((i) => i.outName));
@@ -4861,40 +4959,47 @@ TOOL_INIT.convert = () => {
     if (canPick) { try { await writeWithPicker("converted_photos.zip", zip); return; } catch (e) { if (e && e.name === "AbortError") return; } }
     download(zip, "converted_photos.zip");
   };
-  async function addAll(files) { if (files.length) requestAnimationFrame(() => showTop($("#cv-list"))); for (const f of files) { const it = { file: f, el: document.createElement("div") }; it.el.className = "cvrow"; items.push(it); $("#cv-list").appendChild(it.el); $("#cv-bar").hidden = false; row(it, "Converting…"); } for (const it of items) if (!it.out && !it.err && !it.busy) await convert(it); }
+  async function addAll(files) {
+    if (files.length) requestAnimationFrame(() => showTop($("#cv-list")));
+    for (const f of files) { const it = { file: f, el: document.createElement("div") }; it.el.className = "cvrow"; items.push(it); $("#cv-list").appendChild(it.el); $("#cv-bar").hidden = false; row(it, "Converting…"); }
+    for (const it of items) if (!it.out && !it.err && !it.busy) await convert(it);
+  }
   function row(it, status, cls) {
-    it.el.innerHTML = `<img alt="">${""}<div class="nm"><b></b><span></span></div><div class="sv"></div>`;
+    it.el.innerHTML = `<img alt=""><div class="nm"><b></b><span></span></div><div class="sv"></div>`;
     it.el.querySelector("b").textContent = it.outName || it.file.name; const s = it.el.querySelector("span"); s.textContent = status; if (cls) s.className = cls;
     if (it.url) it.el.querySelector("img").src = it.url; else it.el.querySelector("img").remove();
     if (it.out) saveBar(it.el.querySelector(".sv"), it.out, it.outName);
   }
-  async function encode(cv, type, q) { const b = await canvasBlob(cv, type, q); return b; }
   async function convert(it) {
     it.busy = true;
     try {
       const src = await decodeToCanvas(it.file);
-      const max = +$("#cv-max").value || 0, q = (+$("#cv-q").value) / 100, targetKB = +$("#cv-target").value || 0, type = "image/" + fmt;
-      let scale = max && Math.max(src.width, src.height) > max ? max / Math.max(src.width, src.height) : 1, blob, used = q, w, h;
+      if (!prevSrc) { const k = Math.min(1, 800 / Math.max(src.width, src.height)); prevSrc = document.createElement("canvas"); prevSrc.width = Math.round(src.width * k); prevSrc.height = Math.round(src.height * k); const pc = prevSrc.getContext("2d"); pc.imageSmoothingQuality = "high"; pc.drawImage(src, 0, 0, prevSrc.width, prevSrc.height); drawPrev(); }
+      const exact = mode === "exact", max = +$("#cv-max").value || 0, q = (+$("#cv-q").value) / 100, targetKB = +$("#cv-target").value || 0, type = "image/" + fmt;
+      let scale = !exact && max && Math.max(src.width, src.height) > max ? max / Math.max(src.width, src.height) : 1, blob, w, h;
       for (let round = 0; round < 8; round++) {
-        w = Math.max(1, Math.round(src.width * scale)); h = Math.max(1, Math.round(src.height * scale));
+        w = exact ? W : Math.max(1, Math.round(src.width * scale)); h = exact ? H : Math.max(1, Math.round(src.height * scale));
         const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const c = cv.getContext("2d");
-        if (type === "image/jpeg") { c.fillStyle = "#fff"; c.fillRect(0, 0, w, h); }
-        c.imageSmoothingQuality = "high"; c.drawImage(src, 0, 0, w, h);
-        if (!targetKB || type === "image/png") { blob = await encode(cv, type, q); used = q; }
+        if (exact) paint(c, src, w, h, type === "image/jpeg");
+        else { if (type === "image/jpeg") { c.fillStyle = "#fff"; c.fillRect(0, 0, w, h); } c.imageSmoothingQuality = "high"; c.drawImage(src, 0, 0, w, h); }
+        if (!targetKB || type === "image/png") blob = await canvasBlob(cv, type, q);
         else {
           let lo = 0.3, hi = Math.min(0.95, Math.max(q, 0.3)), best = null;
-          blob = await encode(cv, type, hi); if (blob.size <= targetKB * 1024) best = { b: blob, q: hi };
-          else for (let i = 0; i < 7; i++) { const mid = (lo + hi) / 2, b = await encode(cv, type, mid); if (b.size <= targetKB * 1024) { best = { b, q: mid }; lo = mid; } else hi = mid; }
-          if (best) { blob = best.b; used = best.q; } else { blob = await encode(cv, type, 0.3); used = 0.3; }
+          blob = await canvasBlob(cv, type, hi); if (blob.size <= targetKB * 1024) best = blob;
+          else for (let i = 0; i < 7; i++) { const mid = (lo + hi) / 2, b = await canvasBlob(cv, type, mid); if (b.size <= targetKB * 1024) { best = b; lo = mid; } else hi = mid; }
+          blob = best || await canvasBlob(cv, type, 0.3);
         }
-        if (!targetKB || blob.size <= targetKB * 1024 || w < 200) break;
-        scale *= 0.8; // still too big: make it smaller and try again
+        // still too big: make it smaller and try again (not for an exact size: that size is the point)
+        if (exact || !targetKB || blob.size <= targetKB * 1024 || w < 200) break;
+        scale *= 0.8;
       }
       const realExt = blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : "jpg";
-      it.out = blob; it.outName = baseName(it.file.name) + "." + realExt;
+      it.out = blob; it.outName = baseName(it.file.name) + (exact ? `_${W}x${H}` : "") + "." + realExt;
       // two photos with the same name (photo.jpg and photo.png) mustn't both save as photo.jpg
-      for (let n = 2; items.some((o) => o !== it && o.outName === it.outName); n++) it.outName = baseName(it.file.name) + "_" + n + "." + realExt; it.url && URL.revokeObjectURL(it.url); it.url = URL.createObjectURL(blob);
-      let note = (it.outName !== it.file.name ? `from ${it.file.name} · ` : "") + `${fmtBytes(it.file.size)} → ${fmtBytes(blob.size)} · ${w}×${h}` + (blob.type !== type ? ` · this browser can't make ${fmt.toUpperCase()}, saved as ${realExt.toUpperCase()}` : "");
+      for (let n = 2; items.some((o) => o !== it && o.outName === it.outName); n++) it.outName = baseName(it.file.name) + (exact ? `_${W}x${H}` : "") + "_" + n + "." + realExt;
+      it.url && URL.revokeObjectURL(it.url); it.url = URL.createObjectURL(blob);
+      const how = exact ? ({ cover: " · cropped to fill", contain: " · fitted inside", stretch: " · stretched" })[fit] : "";
+      let note = (baseName(it.outName) !== baseName(it.file.name) || extOf(it.outName) !== extOf(it.file.name) ? `from ${it.file.name} · ` : "") + `${fmtBytes(it.file.size)} → ${fmtBytes(blob.size)} · ${w}×${h}${how}` + (blob.type !== type ? ` · this browser can't make ${fmt.toUpperCase()}, saved as ${realExt.toUpperCase()}` : "");
       if (targetKB && blob.size > targetKB * 1024) note += ` · couldn't get under ${targetKB} KB`;
       row(it, note, targetKB && blob.size > targetKB * 1024 ? "bad" : "good");
     } catch (e) { it.err = true; row(it, e.message || "Couldn't convert this file.", "bad"); }
@@ -5552,7 +5657,7 @@ go(location.hash.slice(1) || "home", "replace");
     await ready;
     E = window.CleanCopyEngine;
     $("#pick").disabled = false; $("#pick").textContent = "CHOOSE FILES";
-    $("#ver").textContent = "NULLPRINT AI · v0.0.7 · OFFLINE";
+    $("#ver").textContent = "NULLPRINT AI · v0.0.8 · OFFLINE";
     await takeShared();
     while (launched.length) addFile(launched.shift());
   } catch (e) {
