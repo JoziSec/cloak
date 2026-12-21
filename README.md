@@ -1,12 +1,12 @@
-# Nullprint AI
+# JoziSec Cloak
 
-<img src="app-icon-512.png" alt="Nullprint AI logo" width="128">
+<img src="cloak-icon-512.png" alt="JoziSec Cloak logo" width="128">
 
 **A private toolkit for your files. Check photos, GIFs, videos, music and documents for AI-generation markers and hidden personal data and save a clean copy, plus redact, PDF, lock, convert, QR and password tools. Runs entirely on your device, works offline, and never uploads your files.**
 
 Works on phones and computers. Install it from the website link and it gets its own icon and window, with no app store and no account.
 
-**Open the app: https://invubu.github.io/nullprint/**
+**Open the app: https://jozisec.github.io/cloak/**
 
 ### What you can do with it
 
@@ -79,7 +79,7 @@ Open the website link, then:
 
 | Device | How |
 |---|---|
-| **PC** (Chrome, Edge, Brave) | Click the install icon in the address bar. Then you can also right-click a file → **Open with → Nullprint AI** |
+| **PC** (Chrome, Edge, Brave) | Click the install icon in the address bar. Then you can also right-click a file → **Open with → JoziSec Cloak** |
 | **Android** (Chrome, Brave, Edge, Samsung Internet) | Menu → **Install app** / **Add to Home screen**. Also appears in the **Share** menu |
 | **iPhone / iPad** (Safari) | Share → **Add to Home Screen** |
 
@@ -91,7 +91,7 @@ Open the website link, then:
 
 ## Support this project
 
-Nullprint AI is free and private. If it helped you, donations are welcome:
+JoziSec Cloak is free and private. If it helped you, donations are welcome:
 
 | Coin | Network | Address |
 |---|---|---|
@@ -112,6 +112,10 @@ Send only the coin shown, on the network shown. The same addresses, with QR code
 | `sw.js` | Offline support (keeps the app and its tools on the device) and the Android share target |
 | `manifest.webmanifest` | App name, icons and install settings |
 | `*.png` | App icons |
+
+## Source code and licence
+
+JoziSec Cloak is free software under the GNU General Public License v3.0 or later. The full source code, build steps and tests are at https://github.com/jozisec/cloak-source.
 
 ## Credits
 

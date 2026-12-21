@@ -1,9 +1,12 @@
-// Nullprint AI: offline support and Android "Share to" support.
+// sw.js — part of JoziSec Cloak. Copyright (C) 2026 the JoziSec Cloak contributors.
+// SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the repository root.
+
+// JoziSec Cloak: offline support and Android "Share to" support.
 // The app never sends files anywhere. This worker only keeps the app's own files
 // on the device so it opens without internet, and hands shared files to the page.
-const VERSION = "np-0.0.8";              // change this when you upload a new version
-const APP = ["./", "./index.html", "./manifest.webmanifest", "./app-icon-192.png", "./app-icon-512.png",
-             "./app-icon-maskable-512.png", "./app-icon-apple-180.png", "./app-favicon.png",
+const VERSION = "np-0.0.9";              // change this when you upload a new version
+const APP = ["./", "./index.html", "./manifest.webmanifest", "./cloak-icon-192.png", "./cloak-icon-512.png",
+             "./cloak-icon-maskable-512.png", "./cloak-icon-apple-180.png", "./cloak-favicon.png",
              "./vendor/pdf-lib.min.js", "./vendor/pdf.min.js", "./vendor/pdf.worker.min.js", "./vendor/libheif-bundle.js",
              "./vendor/jsQR.js", "./vendor/qpdf.js", "./vendor/zxcvbn.js", "./vendor/eff-words.js"];
 const SHARED = "np-shared";

@@ -15,3 +15,13 @@ All of these run inside the page on the user's device. None of them is fetched f
 
 libheif is LGPL-3.0: it is shipped as its own unmodified file (`libheif-bundle.js`), so it can be replaced with
 another build. Its source code is at https://github.com/strukturag/libheif and https://github.com/catdad-experiments/libheif-js.
+
+## Fonts
+
+Built into the page from `web-app/fonts/`, under the SIL Open Font License 1.1 (licence texts next to the font files):
+Exo 2 (the Exo 2 Project Authors), Orbitron (the Orbitron Project Authors) and Share Tech Mono (Carrois Type Design, Ralph du Carrois).
+
+## Wordlist
+
+The passphrase words are the EFF Large Wordlist by the Electronic Frontier Foundation, used under CC BY 3.0 US
+(https://creativecommons.org/licenses/by/3.0/us/). Source: https://www.eff.org/dice
