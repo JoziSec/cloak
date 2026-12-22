@@ -526,7 +526,7 @@ dialog#dlg::backdrop{background:rgba(2,4,10,.86)}
 
 <!-- ===== LOCK ===== -->
 <section class="tool wrap" data-tab="lock" id="t-lock" hidden>
-  <div class="thead"><h2>FILE LOCK</h2><p>Lock any file with a password (AES-256) before you send it. Only someone with the password can open it.</p></div>
+  <div class="thead"><h2>LOCK</h2><p>Lock any file with a password before you send it (AES-256 with Argon2id). Only someone with the password can open it.</p></div>
   <div class="seg big" role="tablist" aria-label="Lock or unlock"><button type="button" data-lk="lock" class="on">LOCK A FILE</button><button type="button" data-lk="unlock">UNLOCK A FILE</button></div>
   <div class="panel" id="lk-lock">
     <button class="primary" id="lk-pick" type="button">CHOOSE FILE(S)</button>
@@ -684,7 +684,7 @@ footer ul.can a:hover{text-decoration:underline}
     <section data-tab="pdf" hidden><h4>GOOD TO KNOW</h4><p>A drawn signature is a picture on the page, not a certified digital signature, and changing a PDF that already has one breaks it. Saved PDFs don't keep the document's author or title details.</p><p>Shrink turns pages into pictures, so text can't be selected afterwards. PDFs that need a password to open must have it removed first; PDFs that only block editing can be used, and the saved copy doesn't keep that block.</p></section>
     <section data-tab="scanner" hidden><h4>HOW IT WORKS</h4><p>Take or choose a photo of a page. The app finds the page edges, straightens it as if it were scanned flat, and evens out shadows so the paper comes out white and the text crisp. Add as many pages as you like, then save one PDF or JPGs.</p></section>
     <section data-tab="scanner" hidden><h4>GOOD TO KNOW</h4><p>Photos are processed on this device and never uploaded. Saved scans carry no hidden data: no location, camera details or dates. For the best result, lay the page on a darker surface in even light, and fill most of the photo with it.</p></section>
-    <section data-tab="lock" hidden><h4>HOW IT'S PROTECTED</h4><p>Files are encrypted with AES-256. Your password is strengthened with 600,000 rounds of PBKDF2, which makes guessing it very slow. Without the password the file can't be opened, and there is no way to recover a forgotten password.</p></section>
+    <section data-tab="lock" hidden><h4>HOW IT'S PROTECTED</h4><p>Files are encrypted with AES-256, in 1 MB pieces, so even very large files work. Your password is turned into the key with Argon2id, which needs 64 MB of memory for every guess: that makes guessing it slow and costly, even on powerful graphics cards. Files locked with older versions still open. Without the password the file can't be opened, and there is no way to recover a forgotten password.</p></section>
     <section data-tab="lock" hidden><h4>SENDING IT</h4><p>The self-opening file opens in any browser on a computer or Android, without this app. On iPhone, send the .locked file and open it with this app. Send the password a different way than the file.</p><p>The file's name still shows the original name (report.pdf.locked): rename it before sending if the name itself is private.</p></section>
     <section data-tab="convert" hidden><h4>WHAT IT DOES</h4><p>Turns photos, including iPhone HEIC, into JPG, PNG or WebP. Resize them by their longest side, or to an exact size for banners, posts and headers (crop to fill, fit inside or stretch). Or squeeze them under a file size you choose for forms and email limits. Several at once come back as one ZIP.</p></section>
     <section data-tab="convert" hidden><h4>GOOD TO KNOW</h4><p>Converting redraws the picture, so some quality can be lost (unlike Scan &amp; Clean, which copies it exactly). Hidden data such as GPS and camera details is not carried over. JPG has no transparency, so see-through areas become white.</p></section>
@@ -4182,6 +4182,141 @@ if ("launchQueue" in window) launchQueue.setConsumer(async (params) => {
   }
 });
 
+// Argon2id (RFC 9106, version 0x13) with BLAKE2b, in plain JavaScript with no outside code.
+// Self-contained on purpose: the Lock tool also copies this function, as text, into self-opening locked files.
+// pwd, salt: Uint8Array. t: passes. m: memory in KiB. p: lanes. len: tag bytes. Returns a Uint8Array.
+function ARGON2ID(pwd, salt, t, m, p, len) {
+  "use strict";
+  const ARGON2_FILL_WASM = "AGFzbQEAAAABDQJgAn9/AGAEf39/fwADAwIAAQUDAQABBwkCAW0CAAFmAAEKxw8ChA4BEH4gACABQQBsQQBqaikDACECIAAgAUEAbEEIamopAwAhAyAAIAFBAWxBAGpqKQMAIQQgACABQQFsQQhqaikDACEFIAAgAUECbEEAamopAwAhBiAAIAFBAmxBCGpqKQMAIQcgACABQQNsQQBqaikDACEIIAAgAUEDbEEIamopAwAhCSAAIAFBBGxBAGpqKQMAIQogACABQQRsQQhqaikDACELIAAgAUEFbEEAamopAwAhDCAAIAFBBWxBCGpqKQMAIQ0gACABQQZsQQBqaikDACEOIAAgAUEGbEEIamopAwAhDyAAIAFBB2xBAGpqKQMAIRAgACABQQdsQQhqaikDACERIAIgBnwgAkL/////D4MgBkL/////D4N+QgGGfCECIA4gAoVCIIohDiAKIA58IApC/////w+DIA5C/////w+DfkIBhnwhCiAGIAqFQhiKIQYgAiAGfCACQv////8PgyAGQv////8Pg35CAYZ8IQIgDiAChUIQiiEOIAogDnwgCkL/////D4MgDkL/////D4N+QgGGfCEKIAYgCoVCP4ohBiADIAd8IANC/////w+DIAdC/////w+DfkIBhnwhAyAPIAOFQiCKIQ8gCyAPfCALQv////8PgyAPQv////8Pg35CAYZ8IQsgByALhUIYiiEHIAMgB3wgA0L/////D4MgB0L/////D4N+QgGGfCEDIA8gA4VCEIohDyALIA98IAtC/////w+DIA9C/////w+DfkIBhnwhCyAHIAuFQj+KIQcgBCAIfCAEQv////8PgyAIQv////8Pg35CAYZ8IQQgECAEhUIgiiEQIAwgEHwgDEL/////D4MgEEL/////D4N+QgGGfCEMIAggDIVCGIohCCAEIAh8IARC/////w+DIAhC/////w+DfkIBhnwhBCAQIASFQhCKIRAgDCAQfCAMQv////8PgyAQQv////8Pg35CAYZ8IQwgCCAMhUI/iiEIIAUgCXwgBUL/////D4MgCUL/////D4N+QgGGfCEFIBEgBYVCIIohESANIBF8IA1C/////w+DIBFC/////w+DfkIBhnwhDSAJIA2FQhiKIQkgBSAJfCAFQv////8PgyAJQv////8Pg35CAYZ8IQUgESAFhUIQiiERIA0gEXwgDUL/////D4MgEUL/////D4N+QgGGfCENIAkgDYVCP4ohCSACIAd8IAJC/////w+DIAdC/////w+DfkIBhnwhAiARIAKFQiCKIREgDCARfCAMQv////8PgyARQv////8Pg35CAYZ8IQwgByAMhUIYiiEHIAIgB3wgAkL/////D4MgB0L/////D4N+QgGGfCECIBEgAoVCEIohESAMIBF8IAxC/////w+DIBFC/////w+DfkIBhnwhDCAHIAyFQj+KIQcgAyAIfCADQv////8PgyAIQv////8Pg35CAYZ8IQMgDiADhUIgiiEOIA0gDnwgDUL/////D4MgDkL/////D4N+QgGGfCENIAggDYVCGIohCCADIAh8IANC/////w+DIAhC/////w+DfkIBhnwhAyAOIAOFQhCKIQ4gDSAOfCANQv////8PgyAOQv////8Pg35CAYZ8IQ0gCCANhUI/iiEIIAQgCXwgBEL/////D4MgCUL/////D4N+QgGGfCEEIA8gBIVCIIohDyAKIA98IApC/////w+DIA9C/////w+DfkIBhnwhCiAJIAqFQhiKIQkgBCAJfCAEQv////8PgyAJQv////8Pg35CAYZ8IQQgDyAEhUIQiiEPIAogD3wgCkL/////D4MgD0L/////D4N+QgGGfCEKIAkgCoVCP4ohCSAFIAZ8IAVC/////w+DIAZC/////w+DfkIBhnwhBSAQIAWFQiCKIRAgCyAQfCALQv////8PgyAQQv////8Pg35CAYZ8IQsgBiALhUIYiiEGIAUgBnwgBUL/////D4MgBkL/////D4N+QgGGfCEFIBAgBYVCEIohECALIBB8IAtC/////w+DIBBC/////w+DfkIBhnwhCyAGIAuFQj+KIQYgACABQQBsQQBqaiACNwMAIAAgAUEAbEEIamogAzcDACAAIAFBAWxBAGpqIAQ3AwAgACABQQFsQQhqaiAFNwMAIAAgAUECbEEAamogBjcDACAAIAFBAmxBCGpqIAc3AwAgACABQQNsQQBqaiAINwMAIAAgAUEDbEEIamogCTcDACAAIAFBBGxBAGpqIAo3AwAgACABQQRsQQhqaiALNwMAIAAgAUEFbEEAamogDDcDACAAIAFBBWxBCGpqIA03AwAgACABQQZsQQBqaiAONwMAIAAgAUEGbEEIamogDzcDACAAIAFBB2xBAGpqIBA3AwAgACABQQdsQQhqaiARNwMAC74BAgF/AX5BACEEA0AgACAEaikDACABIARqKQMAhSEFIAQgBTcDACADBEAgBSACIARqKQMAhSEFC0GACCAEaiAFNwMAIARBCGohBCAEQYAISQ0AC0EAIQQDQCAEQYABbEEQEAAgBEEBaiEEIARBCEkNAAtBACEEA0AgBEEQbEGAARAAIARBAWohBCAEQQhJDQALQQAhBANAIAIgBGogBCkDAEGACCAEaikDAIU3AwAgBEEIaiEEIARBgAhJDQALCw==";
+  // ---- BLAKE2b (64-bit words held as lo/hi pairs of 32-bit numbers) ----
+  const IV = [0xf3bcc908, 0x6a09e667, 0x84caa73b, 0xbb67ae85, 0xfe94f82b, 0x3c6ef372, 0x5f1d36f1, 0xa54ff53a,
+    0xade682d1, 0x510e527f, 0x2b3e6c1f, 0x9b05688c, 0xfb41bd6b, 0x1f83d9ab, 0x137e2179, 0x5be0cd19];
+  const SIGMA = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 14, 10, 4, 8, 9, 15, 13, 6, 1, 12, 0, 2, 11, 7, 5, 3,
+    11, 8, 12, 0, 5, 2, 15, 13, 10, 14, 3, 6, 7, 1, 9, 4, 7, 9, 3, 1, 13, 12, 11, 14, 2, 6, 5, 10, 4, 0, 15, 8,
+    9, 0, 5, 7, 2, 4, 10, 15, 14, 1, 11, 12, 6, 8, 3, 13, 2, 12, 6, 10, 0, 11, 8, 3, 4, 13, 7, 5, 15, 14, 1, 9,
+    12, 5, 1, 15, 14, 13, 4, 10, 0, 7, 6, 3, 9, 2, 8, 11, 13, 11, 7, 14, 12, 1, 3, 9, 5, 0, 15, 4, 8, 6, 2, 10,
+    6, 15, 14, 9, 11, 3, 0, 8, 12, 2, 13, 7, 1, 4, 10, 5, 10, 2, 8, 4, 7, 6, 1, 5, 15, 11, 9, 14, 3, 12, 13, 0];
+  const bv = new Uint32Array(32), bm = new Uint32Array(32);
+  function a64(a, b) { const o0 = bv[a] + bv[b]; let o1 = bv[a + 1] + bv[b + 1]; if (o0 >= 0x100000000) o1++; bv[a] = o0; bv[a + 1] = o1; }
+  function a64c(a, b0, b1) { const o0 = bv[a] + b0; let o1 = bv[a + 1] + b1; if (o0 >= 0x100000000) o1++; bv[a] = o0; bv[a + 1] = o1; }
+  function bg(a, b, c, d, ix, iy) {
+    a64(a, b); a64c(a, bm[ix], bm[ix + 1]);
+    let x0 = bv[d] ^ bv[a], x1 = bv[d + 1] ^ bv[a + 1]; bv[d] = x1; bv[d + 1] = x0;
+    a64(c, d);
+    x0 = bv[b] ^ bv[c]; x1 = bv[b + 1] ^ bv[c + 1]; bv[b] = (x0 >>> 24) ^ (x1 << 8); bv[b + 1] = (x1 >>> 24) ^ (x0 << 8);
+    a64(a, b); a64c(a, bm[iy], bm[iy + 1]);
+    x0 = bv[d] ^ bv[a]; x1 = bv[d + 1] ^ bv[a + 1]; bv[d] = (x0 >>> 16) ^ (x1 << 16); bv[d + 1] = (x1 >>> 16) ^ (x0 << 16);
+    a64(c, d);
+    x0 = bv[b] ^ bv[c]; x1 = bv[b + 1] ^ bv[c + 1]; bv[b] = (x1 >>> 31) ^ (x0 << 1); bv[b + 1] = (x0 >>> 31) ^ (x1 << 1);
+  }
+  function compress(h, block, off, count, last) {
+    for (let i = 0; i < 16; i++) { bv[i] = h[i]; bv[i + 16] = IV[i]; }
+    bv[24] ^= count; bv[25] ^= count / 0x100000000;
+    if (last) { bv[28] = ~bv[28]; bv[29] = ~bv[29]; }
+    for (let i = 0; i < 32; i++) bm[i] = block[off + 4 * i] | (block[off + 4 * i + 1] << 8) | (block[off + 4 * i + 2] << 16) | (block[off + 4 * i + 3] << 24);
+    for (let r = 0; r < 12; r++) {
+      const s = (r % 10) * 16;
+      bg(0, 8, 16, 24, SIGMA[s] * 2, SIGMA[s + 1] * 2); bg(2, 10, 18, 26, SIGMA[s + 2] * 2, SIGMA[s + 3] * 2);
+      bg(4, 12, 20, 28, SIGMA[s + 4] * 2, SIGMA[s + 5] * 2); bg(6, 14, 22, 30, SIGMA[s + 6] * 2, SIGMA[s + 7] * 2);
+      bg(0, 10, 20, 30, SIGMA[s + 8] * 2, SIGMA[s + 9] * 2); bg(2, 12, 22, 24, SIGMA[s + 10] * 2, SIGMA[s + 11] * 2);
+      bg(4, 14, 16, 26, SIGMA[s + 12] * 2, SIGMA[s + 13] * 2); bg(6, 8, 18, 28, SIGMA[s + 14] * 2, SIGMA[s + 15] * 2);
+    }
+    for (let i = 0; i < 16; i++) h[i] ^= bv[i] ^ bv[i + 16];
+  }
+  function blake2b(data, outLen) {
+    const h = new Uint32Array(IV); h[0] ^= 0x01010000 ^ outLen;
+    const n = data.length, full = n === 0 ? 0 : Math.floor((n - 1) / 128);
+    for (let i = 0; i < full; i++) compress(h, data, i * 128, (i + 1) * 128, false);
+    const last = new Uint8Array(128); last.set(data.subarray(full * 128)); compress(h, last, 0, n, true);
+    const out = new Uint8Array(outLen);
+    for (let i = 0; i < outLen; i++) out[i] = h[i >> 2] >>> (8 * (i & 3));
+    return out;
+  }
+  const le32 = (x) => [x & 255, (x >>> 8) & 255, (x >>> 16) & 255, (x >>> 24) & 255];
+  const cat = (...parts) => { let n = 0; for (const q of parts) n += q.length; const o = new Uint8Array(n); let k = 0; for (const q of parts) { o.set(q, k); k += q.length; } return o; };
+  function hPrime(x, T) {   // variable-length hash
+    const input = cat(le32(T), x);
+    if (T <= 64) return blake2b(input, T);
+    const out = new Uint8Array(T), r = Math.ceil(T / 32) - 2;
+    let v = blake2b(input, 64); out.set(v.subarray(0, 32), 0);
+    for (let i = 1; i < r; i++) { v = blake2b(v, 64); out.set(v.subarray(0, 32), i * 32); }
+    out.set(blake2b(v, T - 32 * r), 32 * r);
+    return out;
+  }
+  // ---- Argon2 memory and its compression function ----
+  const h0 = blake2b(cat(le32(p), le32(len), le32(m), le32(t), le32(0x13), le32(2), le32(pwd.length), pwd, le32(salt.length), salt, le32(0), le32(0)), 64);
+  // One array W holds everything, in 1 KiB blocks (256 words): 0 and 1 scratch, 2 zero, 3 address input, 4 addresses,
+  // then the Argon2 memory from block 5. The heavy part runs in a 2 KB WebAssembly module (made by tools/argon2_wasm.py)
+  // when the browser allows it, otherwise in plain JavaScript below (same result, about 50x slower).
+  const blocks = 4 * p * Math.floor(m / (4 * p)), laneLen = blocks / p, segLen = laneLen / 4, BASE = 5, need = (BASE + blocks) * 1024;
+  let W, F;
+  try {
+    const bin = Uint8Array.from(atob(ARGON2_FILL_WASM), (ch) => ch.charCodeAt(0));
+    const ex = new WebAssembly.Instance(new WebAssembly.Module(bin)).exports;
+    ex.m.grow(Math.ceil(need / 65536)); W = new Uint32Array(ex.m.buffer);
+    F = (a, b, d, x) => ex.f(a * 1024, b * 1024, d * 1024, x ? 1 : 0);
+  } catch (e) {
+    W = new Uint32Array(need / 4); const R = new Uint32Array(256), Tmp = new Uint32Array(256);
+    const mixAdd = (a, b) => {   // R[a] = R[a] + R[b] + 2 * lo32(R[a]) * lo32(R[b])
+      const al = R[a], bl = R[b], a0 = al & 0xffff, a1 = al >>> 16, b0 = bl & 0xffff, b1 = bl >>> 16;
+      const mid = a1 * b0 + a0 * b1, lo = a0 * b0 + (mid % 65536) * 65536;
+      const hi = a1 * b1 + Math.floor(mid / 65536) + Math.floor(lo / 0x100000000), plo = lo % 0x100000000;
+      const s0 = al + bl + (plo % 0x80000000) * 2;
+      R[a] = s0; R[a + 1] = R[a + 1] + R[b + 1] + hi * 2 + Math.floor(plo / 0x80000000) + Math.floor(s0 / 0x100000000);
+    };
+    const gb = (a, b, c, d) => {
+      mixAdd(a, b); let x0 = R[d] ^ R[a], x1 = R[d + 1] ^ R[a + 1]; R[d] = x1; R[d + 1] = x0;
+      mixAdd(c, d); x0 = R[b] ^ R[c]; x1 = R[b + 1] ^ R[c + 1]; R[b] = (x0 >>> 24) ^ (x1 << 8); R[b + 1] = (x1 >>> 24) ^ (x0 << 8);
+      mixAdd(a, b); x0 = R[d] ^ R[a]; x1 = R[d + 1] ^ R[a + 1]; R[d] = (x0 >>> 16) ^ (x1 << 16); R[d + 1] = (x1 >>> 16) ^ (x0 << 16);
+      mixAdd(c, d); x0 = R[b] ^ R[c]; x1 = R[b + 1] ^ R[c + 1]; R[b] = (x1 >>> 31) ^ (x0 << 1); R[b + 1] = (x0 >>> 31) ^ (x1 << 1);
+    };
+    const perm = (i0, step) => {   // the BLAKE2b round on 16 words: i0 first index, step between word pairs
+      const w = (k) => i0 + (k >> 1) * step + (k & 1) * 2;
+      gb(w(0), w(4), w(8), w(12)); gb(w(1), w(5), w(9), w(13)); gb(w(2), w(6), w(10), w(14)); gb(w(3), w(7), w(11), w(15));
+      gb(w(0), w(5), w(10), w(15)); gb(w(1), w(6), w(11), w(12)); gb(w(2), w(7), w(8), w(13)); gb(w(3), w(4), w(9), w(14));
+    };
+    F = (a, b, d, x) => {   // block d = P(a ^ b) ^ a ^ b (^ old d when x)
+      a *= 256; b *= 256; d *= 256;
+      for (let i = 0; i < 256; i++) { const v = W[a + i] ^ W[b + i]; R[i] = v; Tmp[i] = x ? v ^ W[d + i] : v; }
+      for (let i = 0; i < 8; i++) perm(32 * i, 4);   // rows
+      for (let i = 0; i < 8; i++) perm(4 * i, 32);   // columns
+      for (let i = 0; i < 256; i++) W[d + i] = Tmp[i] ^ R[i];
+    };
+  }
+  const put = (bytes, blk) => { const o = blk * 256; for (let i = 0; i < 256; i++) W[o + i] = bytes[4 * i] | (bytes[4 * i + 1] << 8) | (bytes[4 * i + 2] << 16) | (bytes[4 * i + 3] << 24); };
+  for (let l = 0; l < p; l++) for (let j = 0; j < 2; j++) put(hPrime(cat(h0, le32(j), le32(l)), 1024), BASE + l * laneLen + j);
+  const IN = 3 * 256, AD = 4 * 256;
+  const mulHi = (x, y) => {   // floor(x * y / 2^32) for 32-bit x, y
+    const x0 = x & 0xffff, x1 = x >>> 16, y0 = y & 0xffff, y1 = y >>> 16, mid = x1 * y0 + x0 * y1;
+    return x1 * y1 + Math.floor(mid / 65536) + Math.floor((x0 * y0 + (mid % 65536) * 65536) / 0x100000000);
+  };
+  const nextAddresses = () => { W[IN + 12]++; F(2, 3, 4, false); F(2, 4, 4, false); };
+  for (let pass = 0; pass < t; pass++) for (let slice = 0; slice < 4; slice++) for (let lane = 0; lane < p; lane++) {
+    const indep = pass === 0 && slice < 2;
+    if (indep) { W.fill(0, IN, IN + 256); W[IN] = pass; W[IN + 2] = lane; W[IN + 4] = slice; W[IN + 6] = blocks; W[IN + 8] = t; W[IN + 10] = 2; }
+    let start = 0;
+    if (pass === 0 && slice === 0) { start = 2; if (indep) nextAddresses(); }
+    let cur = lane * laneLen + slice * segLen + start, prev = cur % laneLen === 0 ? cur + laneLen - 1 : cur - 1;
+    for (let i = start; i < segLen; i++, cur++, prev++) {
+      if (cur % laneLen === 1) prev = cur - 1;
+      let j1, j2;
+      if (indep) { if (i % 128 === 0) nextAddresses(); j1 = W[AD + 2 * (i % 128)]; j2 = W[AD + 2 * (i % 128) + 1]; }
+      else { j1 = W[(BASE + prev) * 256]; j2 = W[(BASE + prev) * 256 + 1]; }
+      const refLane = pass === 0 && slice === 0 ? lane : j2 % p, same = refLane === lane;
+      let area;
+      if (pass === 0) area = slice === 0 ? i - 1 : same ? slice * segLen + i - 1 : slice * segLen + (i === 0 ? -1 : 0);
+      else area = same ? laneLen - segLen + i - 1 : laneLen - segLen + (i === 0 ? -1 : 0);
+      const rel = area - 1 - mulHi(area, mulHi(j1, j1)), startPos = pass !== 0 && slice !== 3 ? (slice + 1) * segLen : 0;
+      F(BASE + prev, BASE + refLane * laneLen + (startPos + rel) % laneLen, BASE + cur, pass > 0);
+    }
+  }
+  const fin = new Uint32Array(256);
+  for (let l = 0; l < p; l++) { const o = (BASE + l * laneLen + laneLen - 1) * 256; for (let i = 0; i < 256; i++) fin[i] ^= W[o + i]; }
+  const fb = new Uint8Array(1024); for (let i = 0; i < 1024; i++) fb[i] = fin[i >> 2] >>> (8 * (i & 3));
+  W.fill(0);   // don't leave password-derived memory lying around
+  return hPrime(fb, len);
+}
+
 // tools.js — part of JoziSec Cloak. Copyright (C) 2026 the JoziSec Cloak contributors.
 // SPDX-License-Identifier: GPL-3.0-or-later. See LICENSE in the repository root.
 
@@ -5496,22 +5631,73 @@ TOOL_INIT.pass = async () => {
 };
 
 // ===================== LOCK =====================
-const LOCK_MAGIC = new TextEncoder().encode("AIDCLCK1"), LOCK_ITER = 600000;
+// Format 2 (from v0.2.1): Argon2id turns the password into the key (64 MB of memory per guess, which makes guessing
+// on graphics cards slow and costly), and the file is sealed in 1 MB pieces with AES-256-GCM, so files of any size are
+// read and written piece by piece instead of all at once.
+//   Header, 48 bytes: "CLOAKLK2" · Argon2id memory in KiB · passes · lanes (32-bit big-endian) · salt (16 bytes) ·
+//   nonce prefix (8 bytes) · piece size (32-bit). Piece i is AES-GCM with nonce = prefix + i and extra data =
+//   header + i + a last-piece flag, so pieces can't be reordered, mixed with another file's, or cut off the end.
+//   The first piece starts with the file's name and type (4-byte length + JSON).
+// Format 1 (before v0.2.1): "AIDCLCK1", PBKDF2-SHA256 (600,000 rounds) and one AES-GCM block. Those files still open.
+const LOCK_MAGIC = new TextEncoder().encode("AIDCLCK1");
+const LOCK2 = { m: 65536, t: 3, p: 1, piece: 1 << 20 };
 async function lockKey(pw, salt, iter) {
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
 }
-async function lockBytes(bytes, meta, pw) {
-  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-  const head = new TextEncoder().encode(JSON.stringify(meta)), plain = new Uint8Array(4 + head.length + bytes.length);
-  new DataView(plain.buffer).setUint32(0, head.length); plain.set(head, 4); plain.set(bytes, 4 + head.length);
-  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await lockKey(pw, salt, LOCK_ITER), plain));
-  const out = new Uint8Array(8 + 4 + 16 + 12 + ct.length);
-  out.set(LOCK_MAGIC, 0); new DataView(out.buffer).setUint32(8, LOCK_ITER); out.set(salt, 12); out.set(iv, 28); out.set(ct, 40);
+const tick = () => new Promise((r) => setTimeout(r, 30));   // let the page show a message before a long step
+async function lockBlob(src, meta, pw, onp) {
+  const head = new Uint8Array(48), dv = new DataView(head.buffer);
+  head.set(new TextEncoder().encode("CLOAKLK2")); dv.setUint32(8, LOCK2.m); dv.setUint32(12, LOCK2.t); dv.setUint32(16, LOCK2.p);
+  crypto.getRandomValues(head.subarray(20, 44)); dv.setUint32(44, LOCK2.piece);
+  await tick();
+  const raw = ARGON2ID(new TextEncoder().encode(pw.normalize("NFC")), head.slice(20, 36), LOCK2.t, LOCK2.m, LOCK2.p, 32);
+  const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt"]); raw.fill(0);
+  const mh = new TextEncoder().encode(JSON.stringify(meta)), pre = new Uint8Array(4 + mh.length);
+  new DataView(pre.buffer).setUint32(0, mh.length); pre.set(mh, 4);
+  const plain = new Blob([pre, src]), n = Math.max(1, Math.ceil(plain.size / LOCK2.piece));
+  let out = new Blob([head]), parts = [];
+  for (let i = 0; i < n; i++) {
+    const iv = new Uint8Array(12); iv.set(head.subarray(36, 44)); new DataView(iv.buffer).setUint32(8, i);
+    const ad = new Uint8Array(53); ad.set(head); new DataView(ad.buffer).setUint32(48, i); ad[52] = i === n - 1 ? 1 : 0;
+    const chunk = await plain.slice(i * LOCK2.piece, (i + 1) * LOCK2.piece).arrayBuffer();
+    parts.push(new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: ad }, key, chunk)));
+    if (parts.length === 32 || i === n - 1) { out = new Blob([out, ...parts]); parts = []; }   // hand pieces to the browser's file storage as we go
+    if (onp) onp((i + 1) / n);
+  }
   return out;
 }
-async function unlockBytes(c, pw) {
-  if (c.length < 41 || !LOCK_MAGIC.every((b, i) => c[i] === b)) throw new Error("This isn't a file locked with this app.");
+// Opens a format 2 file (a Blob). Self-contained on purpose: copied, as text, into self-opening files.
+async function CLOAK_UNLOCK2(src, pw, onp) {
+  const bad = (m) => new Error(m || "This locked file is damaged or incomplete.");
+  const head = new Uint8Array(await src.slice(0, 48).arrayBuffer());
+  if (head.length < 48 || new TextDecoder().decode(head.subarray(0, 8)) !== "CLOAKLK2") throw bad("This isn't a file locked with this app.");
+  const dv = new DataView(head.buffer), m = dv.getUint32(8), t = dv.getUint32(12), p = dv.getUint32(16), piece = dv.getUint32(44);
+  if (m < 8 || m > 262144 || t < 1 || t > 16 || p < 1 || p > 16 || piece < 4096 || piece > 16777216) throw bad();
+  const rec = piece + 16, body = src.size - 48, n = Math.ceil(body / rec);
+  if (body < 16 || body - (n - 1) * rec < 16) throw bad();
+  await new Promise((r) => setTimeout(r, 30));
+  const raw = ARGON2ID(new TextEncoder().encode(pw.normalize("NFC")), head.slice(20, 36), t, m, p, 32);
+  const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]); raw.fill(0);
+  let out = null, parts = [], meta = null;
+  for (let i = 0; i < n; i++) {
+    const iv = new Uint8Array(12); iv.set(head.subarray(36, 44)); new DataView(iv.buffer).setUint32(8, i);
+    const ad = new Uint8Array(53); ad.set(head); new DataView(ad.buffer).setUint32(48, i); ad[52] = i === n - 1 ? 1 : 0;
+    const c = await src.slice(48 + i * rec, 48 + (i + 1) * rec).arrayBuffer();
+    let pl;
+    try { pl = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv, additionalData: ad }, key, c)); }
+    catch (e) { throw bad(i === 0 ? "Wrong password, or the file was damaged." : null); }
+    if (i === 0) {
+      const hl = pl.length >= 4 ? new DataView(pl.buffer).getUint32(0) : 1e9; if (4 + hl > pl.length) throw bad();
+      meta = JSON.parse(new TextDecoder().decode(pl.subarray(4, 4 + hl))); pl = pl.slice(4 + hl);
+    }
+    parts.push(pl);
+    if (parts.length === 32 || i === n - 1) { out = new Blob(out ? [out, ...parts] : parts); parts = []; }
+    if (onp) onp((i + 1) / n);
+  }
+  return { meta, blob: new Blob([out], { type: meta.t || "application/octet-stream" }) };
+}
+async function unlockBytes(c, pw) {   // format 1
   const iter = new DataView(c.buffer, c.byteOffset).getUint32(8);
   let plain;
   try { plain = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: c.slice(28, 40) }, await lockKey(pw, c.slice(12, 28), iter), c.slice(40))); }
@@ -5521,9 +5707,9 @@ async function unlockBytes(c, pw) {
 }
 function b64(bytes) { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); }
 function selfOpeningHTML(container, displayName) {
-  // A small stand-alone page: password box + decrypt with the browser's built-in WebCrypto. No internet needed.
+  // A small stand-alone page: password box, Argon2id and WebCrypto, all inside the file. No internet needed.
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:">
 <title>Locked file</title><style>
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:#05070e;color:#e7ecff;font:16px/1.5 system-ui,"Segoe UI",sans-serif}
 main{width:min(440px,calc(100vw - 32px));border:1px solid rgba(54,226,255,.35);border-radius:8px;padding:26px;background:#0a0f1f;box-shadow:0 0 40px rgba(54,226,255,.12)}
@@ -5534,9 +5720,11 @@ button,a.b{display:inline-block;margin-top:12px;min-height:46px;padding:0 20px;b
 <h1>🔒 LOCKED FILE</h1><p>This file is protected with a password. Enter it to open: everything happens in this browser, offline.</p>
 <input id="pw" type="password" placeholder="Password" autocomplete="off" autofocus>
 <button id="go" type="button">UNLOCK</button><div id="m"></div>
-<p style="margin:18px 0 0;font-size:12px">Made with JoziSec Cloak · AES-256-GCM, PBKDF2-SHA256</p></main>
+<p style="margin:18px 0 0;font-size:12px">Made with JoziSec Cloak · AES-256-GCM, Argon2id</p></main>
 <script id="aidc-data" type="application/octet-stream">${b64(container)}<\/script>
 <script>
+${ARGON2ID.toString()}
+${CLOAK_UNLOCK2.toString()}
 (function(){
 var M=document.getElementById("m");
 function ub(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
@@ -5544,14 +5732,9 @@ async function go(){
   M.className="";M.textContent="Unlocking…";
   try{
     if(!window.crypto||!crypto.subtle)throw new Error("This browser can't unlock files here. Try Chrome, Edge, Firefox or Safari on a computer.");
-    var c=ub(document.getElementById("aidc-data").textContent.trim()),pw=document.getElementById("pw").value;
-    var iter=new DataView(c.buffer).getUint32(8);
-    var base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
-    var key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:c.slice(12,28),iterations:iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
-    var p;try{p=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:c.slice(28,40)},key,c.slice(40)))}catch(e){throw new Error("Wrong password.")}
-    var hl=new DataView(p.buffer).getUint32(0),meta=JSON.parse(new TextDecoder().decode(p.slice(4,4+hl)));
-    var blob=new Blob([p.slice(4+hl)],{type:meta.t||"application/octet-stream"}),a=document.createElement("a");
-    a.href=URL.createObjectURL(blob);a.download=meta.n||"file";a.className="b";a.textContent="SAVE "+(meta.n||"FILE");
+    var r=await CLOAK_UNLOCK2(new Blob([ub(document.getElementById("aidc-data").textContent.trim())]),document.getElementById("pw").value);
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(r.blob);a.download=r.meta.n||"file";a.className="b";a.textContent="SAVE "+(r.meta.n||"FILE");
     M.className="ok";M.textContent="Unlocked. ";M.appendChild(document.createElement("br"));M.appendChild(a);a.click();
   }catch(e){M.className="bad";M.textContent=e.message}
 }
@@ -5560,13 +5743,14 @@ document.getElementById("pw").addEventListener("keydown",function(e){if(e.key===
 })();
 <\/script></body></html>`;
 }
+const LOCK_HTML_MAX = 300e6;   // a self-opening file is decoded whole in the other person's browser
 TOOL_INIT.lock = () => {
   let files = [], fmt = "html", ulFile = null;
   segPick($("#t-lock .seg.big"), "lk", (m) => { $("#lk-lock").hidden = m !== "lock"; $("#lk-unlock").hidden = m !== "unlock"; });
   segPick($("#lk-lock .seg"), "fmt", (f) => { fmt = f; help(); });
   function help() {
-    $("#lk-fmthelp").textContent = fmt === "html" ? "The other person double-clicks it and types the password in their browser, on a computer or Android. They don't need this app. (On iPhone, use .LOCKED with this app instead.)"
-      : "Opened with this app (UNLOCK A FILE) on any phone or computer. Smaller than the self-opening file.";
+    $("#lk-fmthelp").textContent = fmt === "html" ? "The other person double-clicks it and types the password in their browser, on a computer or Android. They don't need this app. Up to 300 MB. (On iPhone, use .LOCKED with this app instead.)"
+      : "Opened with this app (UNLOCK A FILE) on any phone or computer. Best for big files, and smaller than the self-opening file.";
   }
   help();
   $("#lk-pick").onclick = () => $("#lk-file").click();
@@ -5586,12 +5770,15 @@ TOOL_INIT.lock = () => {
   }
   ["lk-pw", "lk-pw2", "ul-pw"].forEach((id) => ($("#" + id).oninput = check));
   $("#lk-go").onclick = async () => {
-    const out = $("#lk-out"); out.hidden = false; out.className = "result"; out.textContent = "Locking… (this takes a second on purpose, to slow down password guessing)";
+    const out = $("#lk-out"); out.hidden = false; out.className = "result"; out.textContent = "Locking… (the first second is on purpose: it makes password guessing slow)";
     try {
       let blob, name;
       if (files.length === 1) { blob = files[0]; name = files[0].name; } else { blob = await makeZip(files.map((f, i) => ({ name: uniqueNames(files.map((x) => x.name))[i], blob: f }))); name = "files.zip"; }
-      const c = await lockBytes(new Uint8Array(await blob.arrayBuffer()), { n: name, t: blob.type || "", s: blob.size, v: 1 }, $("#lk-pw").value);
-      const res = fmt === "html" ? new Blob([selfOpeningHTML(c, name)], { type: "text/html" }) : new Blob([c], { type: "application/octet-stream" });
+      if (fmt === "html" && blob.size > LOCK_HTML_MAX) throw new Error(`a self-opening file can hold up to ${fmtBytes(LOCK_HTML_MAX)}. Choose .LOCKED FILE for bigger files.`);
+      const big = blob.size > 20e6;
+      const c = await lockBlob(blob, { n: name.slice(0, 200), t: blob.type || "", s: blob.size, v: 2 }, $("#lk-pw").value,
+        big ? (f) => { out.textContent = `Locking… ${Math.round(f * 100)}%`; } : null);
+      const res = fmt === "html" ? new Blob([selfOpeningHTML(new Uint8Array(await c.arrayBuffer()), name)], { type: "text/html" }) : new Blob([c], { type: "application/octet-stream" });
       const outName = name + (fmt === "html" ? ".locked.html" : ".locked");
       out.innerHTML = `<b>LOCKED ✓</b> ${esc(outName)} · ${fmtBytes(res.size)}<div id="lk-sv"></div>`;
       saveBar($("#lk-sv"), res, outName, "Send the file however you like. Share the password separately.");
@@ -5604,14 +5791,21 @@ TOOL_INIT.lock = () => {
   $("#ul-go").onclick = async () => {
     const out = $("#ul-out"); out.hidden = false; out.className = "result"; out.textContent = "Unlocking…";
     try {
-      let c = new Uint8Array(await ulFile.arrayBuffer());
-      if (!LOCK_MAGIC.every((b, i) => c[i] === b)) { // a self-opening .html: take the locked data out of it
-        const m = /<script id="aidc-data" type="application\/octet-stream">([A-Za-z0-9+/=\s]+)<\/script>/.exec(new TextDecoder().decode(c));
+      const pw = $("#ul-pw").value, magic = (b) => new TextDecoder().decode(b.subarray(0, 8));
+      let src = ulFile, start = new Uint8Array(await src.slice(0, 8).arrayBuffer());
+      if (magic(start) !== "CLOAKLK2" && magic(start) !== "AIDCLCK1") { // a self-opening .html: take the locked data out of it
+        const m = /<script id="aidc-data" type="application\/octet-stream">([A-Za-z0-9+/=\s]+)<\/script>/.exec(await src.text());
         if (!m) throw new Error("This isn't a file locked with this app.");
-        const b = atob(m[1].replace(/\s/g, "")); c = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) c[i] = b.charCodeAt(i);
+        const b = atob(m[1].replace(/\s/g, "")), c = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) c[i] = b.charCodeAt(i);
+        src = new Blob([c]); start = c.subarray(0, 8);
       }
-      const { meta, data } = await unlockBytes(c, $("#ul-pw").value);
-      const blob = new Blob([data], { type: meta.t || "application/octet-stream" });
+      let meta, blob;
+      if (magic(start) === "CLOAKLK2") {
+        ({ meta, blob } = await CLOAK_UNLOCK2(src, pw, src.size > 20e6 ? (f) => { out.textContent = `Unlocking… ${Math.round(f * 100)}%`; } : null));
+      } else {
+        const r = await unlockBytes(new Uint8Array(await src.arrayBuffer()), pw); meta = r.meta;
+        blob = new Blob([r.data], { type: meta.t || "application/octet-stream" });
+      }
       out.innerHTML = `<b>UNLOCKED ✓</b> ${esc(meta.n)} · ${fmtBytes(blob.size)}<div id="ul-sv"></div>`;
       saveBar($("#ul-sv"), blob, meta.n || "file"); $("#ul-pw").value = ""; check();
     } catch (e) { out.className = "result bad"; out.textContent = e.message || String(e); }
@@ -5948,7 +6142,7 @@ go(location.hash.slice(1) || "home", "replace");
     await ready;
     E = window.CloakEngine;
     $("#pick").disabled = false; $("#pick").textContent = "CHOOSE FILES";
-    $("#ver").textContent = "JOZISEC CLOAK · v0.2.0 · OFFLINE";
+    $("#ver").textContent = "JOZISEC CLOAK · v0.2.1 · OFFLINE";
     await takeShared();
     while (launched.length) addFile(launched.shift());
   } catch (e) {
